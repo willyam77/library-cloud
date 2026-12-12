@@ -1,0 +1,11 @@
+# OS / editor noise
+.DS_Store
+Thumbs.db
+*.swp
+.idea/
+.vscode/
+
+# Node (verification tooling only — the app itself needs no build)
+node_modules/
+package-lock.json
+npm-debug.log*

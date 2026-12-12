@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://covers.openlibrary.org" crossorigin>
+  <link rel="dns-prefetch" href="https://covers.openlibrary.org">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <title>Library-Cloud · Distributed Library Lending System</title>
+  <meta name="description" content="Library-Cloud — a distributed library lending system in the mall-cloud style: reader / book / loan Spring Cloud microservices behind one gateway, governed by Nacos, OpenFeign, LoadBalancer, Sentinel, Redis cache and JWT." />
+  <link rel="stylesheet" href="https://unpkg.com/element-plus@2.6.3/dist/index.css" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <div id="app"></div>
+
+  <!-- ===================================================================
+    Library-Cloud — separated build (was a single self-contained HTML file).
+    Load order matters: the backend runtime modules model the RAD architecture
+    (gateway :7000 -> loan :8091 -> reader :8071/:8072 / book :8081; Nacos, Redis,
+    Sentinel, JWT) and must be defined before the SPA boots.
+    Student: WALID EL KOUTI · 231091005 · Architecture-Based Software Dev.
+    ==================================================================== -->
+  <script src="https://unpkg.com/vue@3.4.21/dist/vue.global.prod.js"></script> <!-- CDN -->
+  <script src="https://unpkg.com/element-plus@2.6.3/dist/index.full.min.js"></script> <!-- CDN -->
+  <script src="https://unpkg.com/@element-plus/icons-vue@2.3.1/dist/index.iife.min.js"></script> <!-- CDN -->
+  <script src="js/globals.js"></script> <!-- front-end SPA -->
+  <script src="../backend/js/common.js"></script> <!-- backend runtime -->
+  <script src="../backend/js/crypto.js"></script> <!-- backend runtime -->
+  <script src="../backend/js/infrastructure.js"></script> <!-- backend runtime -->
+  <script src="../backend/js/services.js"></script> <!-- backend runtime -->
+  <script src="../backend/js/gateway.js"></script> <!-- backend runtime -->
+  <script src="../backend/js/bootstrap.js"></script> <!-- backend runtime -->
+  <script src="js/helpers.js"></script> <!-- front-end SPA -->
+  <script src="js/api.js"></script> <!-- front-end SPA -->
+  <script src="js/session.js"></script> <!-- front-end SPA -->
+  <script src="js/views/login.js"></script> <!-- front-end SPA -->
+  <script src="js/views/catalogue.js"></script> <!-- front-end SPA -->
+  <script src="js/views/my-loans.js"></script> <!-- front-end SPA -->
+  <script src="js/views/admin-books.js"></script> <!-- front-end SPA -->
+  <script src="js/views/admin-readers.js"></script> <!-- front-end SPA -->
+  <script src="js/views/governance.js"></script> <!-- front-end SPA -->
+  <script src="js/views/home.js"></script> <!-- front-end SPA -->
+  <script src="js/app.js"></script> <!-- front-end SPA -->
+</body>
+</html>
