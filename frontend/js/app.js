@@ -61,6 +61,9 @@ view components and the global error handler, then mounts #app
           </div>
         </main>
       </div>
+
+      <!-- Libby — floating AI assistant (all roles incl. guest) -->
+      <chatbot-widget></chatbot-widget>
     </div>`,
     setup(){
       const collapsed=ref(window.innerWidth<860);
@@ -98,5 +101,6 @@ view components and the global error handler, then mounts #app
   app.component('AdminBooksView',AdminBooksView);
   app.component('AdminReadersView',AdminReadersView);
   app.component('GovernanceView',GovernanceView);
+  app.component('ChatbotWidget',ChatbotWidget);
   app.config.errorHandler=(err)=>{ console.error('[App error]', err); };
   app.mount('#app');

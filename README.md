@@ -18,7 +18,7 @@ The runnable system lives in **`frontend/`** and **`backend/`**:
 library-cloud/
 ├── frontend/          # Vue 3 + Element Plus SPA (views, session/router, covers, styles)
 │   ├── index.html     # ← entry point: open this file in a browser
-│   ├── css/styles.css
+│   ├── css/           # styles.css · chatbot.css (Libby AI assistant widget)
 │   └── js/            # globals, api client, session/router, app shell, views/*.js
 ├── backend/           # the microservice runtime (in-browser, see below)
 │   └── js/            # common · crypto · infrastructure · services · gateway · bootstrap
@@ -233,6 +233,7 @@ The **Request-pipeline trace** panel at the bottom shows every step
 | Admin · Books   | `#admin-books`   | `GET /book/list`, `POST+PUT /book`, Open Library search          | admin            |
 | Admin · Readers | `#admin-readers` | `GET /reader/list`, `POST /order/overdue/scan`                   | admin            |
 | Governance Lab  | `#governance`    | LB / degrade / lb-port / config / book-detail                    | admin            |
+| AI assistant (Libby) | floating widget (no route) | OpenRouter chat-completions API   | all roles incl. guest |
 
 The layout is responsive (sidebar collapses to a horizontal nav under 860 px; no horizontal
 overflow at a 375 px mobile viewport).
@@ -254,13 +255,39 @@ overflow at a 375 px mobile viewport).
 
 ---
 
-## 11. Repository files
+## 11. AI assistant — Libby (OpenRouter)
+
+The SPA embeds **Libby**, an AI chatbot assistant available on every view, for **all roles
+including guests**: a floating action button (bottom-right) opens the chat panel. Libby answers
+questions about the system — the borrow flow, business rules BR-1…BR-8, the governance stack
+(Nacos / Sentinel / Redis), the demo accounts and the error codes — and greets the user with
+suggestion chips. The chat keeps the last 12 messages as context, shows a typing indicator,
+aborts hung requests after 60 s, and reports API problems as friendly in-chat error bubbles
+(invalid key 401/403, rate limit 429, no credits 402, network failures).
+
+- **Provider / model:** OpenRouter chat-completions API, model `nvidia/nemotron-3-ultra-550b-a55b:free`.
+- **Configuration:** one place only — `LC_AI` at the top of `frontend/js/views/chatbot.js`
+  (`OPENROUTER_API_KEY`, `OPENROUTER_MODEL`, history size, timeout). Replace the key there and the
+  assistant works immediately; no other file needs touching.
+- **Implementation:** a new `views/chatbot.js` Vue component + `css/chatbot.css`, registered in
+  `app.js` as `<chatbot-widget>` inside the app shell — same no-build-step conventions as the rest
+  of the SPA.
+- **Privacy note:** this is a client-side demo app, so the key is visible in the page source and
+  calls go straight from the browser to OpenRouter. Use a scoped/limited key and rotate it if it
+  leaks. The system prompt embeds the project facts (services, ports, rules, accounts) so answers
+  stay grounded in this system.
+
+---
+
+## 12. Repository files
 
 - `frontend/index.html` — SPA entry point (open in a browser).
 - `frontend/css/styles.css` — full stylesheet (layout, hero, cards, covers, log panel).
+- `frontend/css/chatbot.css` — Libby AI assistant widget styles.
 - `frontend/js/` — `globals.js`, `helpers.js` (Open Library covers + search), `api.js`
   (axios-like client), `session.js` (session + hash router), `app.js` (shell + mount),
-  `views/` — login, catalogue, my-loans, admin-books, admin-readers, governance, home.
+  `views/` — login, catalogue, my-loans, admin-books, admin-readers, governance, home,
+  chatbot (Libby AI assistant, OpenRouter).
 - `backend/js/common.js` — library-common: `Result`, `BizException`, error codes, shared utils.
 - `backend/js/crypto.js` — pure-JS SHA-256 / HMAC / JWT (HS256, 2 h expiry, NIST-verified).
 - `backend/js/infrastructure.js` — pipeline logger, Nacos :8848, Redis :6379, Sentinel :8858, LoadBalancer.
@@ -268,5 +295,5 @@ overflow at a 375 px mobile viewport).
 - `backend/js/gateway.js` — api-gateway :7000 (routing, AuthGlobalFilter, CORS, RBAC) + dispatch tables.
 - `backend/js/bootstrap.js` — Nacos registration of all 5 instances + 60 s overdue scheduler.
 - `sql/schema.sql`, `sql/seed.sql` — persistence schema + demo seed (MySQL 8 / H2 MODE=MySQL).
-- `ppt-defence/Library-Cloud-Defence.pptx` (+ `.pdf`) — the 12-slide defence deck.
+- `ppt-defence/Library-Cloud-Defence.pptx` (+ `.pdf`) — the defence deck.
 - `scripts/verify_split.js` — Playwright verification of the separated build (22 checks).
