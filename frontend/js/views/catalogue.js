@@ -8,22 +8,22 @@
   const CatalogueView={
     template:`<div>
       <div class="lc-page-title">
-        <div><h2>Book Catalogue</h2><div class="desc">Search the shelf and borrow an available copy — the borrow flow crosses gateway → loan → reader → book (Feign). Guests browse freely.</div></div>
-        <el-tag v-if="!isLoggedIn" type="warning" effect="light" round>Browsing as guest · sign in to borrow</el-tag>
+        <div><h2>{{ t('Book Catalogue') }}</h2><div class="desc">{{ t('Search the shelf and borrow an available copy — the borrow flow crosses gateway → loan → reader → book (Feign). Guests browse freely.') }}</div></div>
+        <el-tag v-if="!isLoggedIn" type="warning" effect="light" round>{{ t('Browsing as guest · sign in to borrow') }}</el-tag>
       </div>
       <div class="lc-card">
         <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
-          <el-input v-model="q" placeholder="Title / author / category / ISBN" clearable style="max-width:300px" @keyup.enter="search" :prefix-icon="Search"></el-input>
-          <el-select v-model="cat" placeholder="Category" clearable style="width:170px" @change="search">
+          <el-input v-model="q" :placeholder="t('Title / author / category / ISBN')" clearable style="max-width:300px" @keyup.enter="search" :prefix-icon="Search"></el-input>
+          <el-select v-model="cat" :placeholder="t('Category')" clearable style="width:170px" @change="search">
             <el-option v-for="c in cats" :key="c" :label="c" :value="c"></el-option>
           </el-select>
-          <el-button type="primary" @click="search" :icon="Search">Search</el-button>
-          <el-button @click="reset">Reset</el-button>
-          <span class="lc-muted" style="font-size:12px;margin-left:auto">{{data.total}} title(s)</span>
+          <el-button type="primary" @click="search" :icon="Search">{{ t('Search') }}</el-button>
+          <el-button @click="reset">{{ t('Reset') }}</el-button>
+          <span class="lc-muted" style="font-size:12px;margin-left:auto">{{ t('{n} title(s)', {n:data.total}) }}</span>
         </div>
         <el-alert v-if="!isLoggedIn" type="info" :closable="false" show-icon style="margin-top:12px"
-          title="Browsing as a guest — no account needed"
-          description="Open any book for details, stock and its live Redis cache state. Sign in with a demo account to borrow."></el-alert>
+          :title="t('Browsing as a guest — no account needed')"
+          :description="t('Open any book for details, stock and its live Redis cache state. Sign in with a demo account to borrow.')"></el-alert>
       </div>
 
       <div v-if="loading" class="lc-grid" style="grid-template-columns:repeat(auto-fill,minmax(182px,1fr))">
@@ -43,7 +43,7 @@
           <div class="lc-cover" :style="coverPh(b.title)">
             <div class="ph"><span class="big">{{initialsOf(b.title)}}</span><span class="sm">{{b.title}}</span></div>
             <img v-if="b.isbn" v-cover :src="coverUrl(b.isbn)" loading="lazy" :alt="b.title" @error="coverFail" @load="coverOk">
-            <span class="stock" :class="{out:b.available<=0}">{{b.available>0 ? b.available+' available' : 'out of stock'}}</span>
+            <span class="stock" :class="{out:b.available<=0}">{{ b.available>0 ? t('{n} available', {n:b.available}) : t('out of stock') }}</span>
           </div>
           <div class="lc-book-title">{{b.title}}</div>
           <div class="lc-book-author">{{b.author}}</div>
@@ -52,14 +52,14 @@
             <el-tag size="small" effect="plain" round class="mono">{{b.isbn}}</el-tag>
           </div>
           <div style="margin-top:auto;padding-top:12px;display:flex;gap:8px">
-            <el-button size="small" style="flex:1" @click.stop="open(b)">Detail</el-button>
-            <el-button size="small" type="primary" style="flex:1" :disabled="!isLoggedIn||b.available<=0" @click.stop="borrow(b)" :loading="borrowing===b.id">Borrow</el-button>
+            <el-button size="small" style="flex:1" @click.stop="open(b)">{{ t('Detail') }}</el-button>
+            <el-button size="small" type="primary" style="flex:1" :disabled="!isLoggedIn||b.available<=0" @click.stop="borrow(b)" :loading="borrowing===b.id">{{ t('Borrow') }}</el-button>
           </div>
         </div>
       </div>
-      <div v-if="!loading&&data.items.length===0" class="lc-empty">No books match your search.</div>
+      <div v-if="!loading&&data.items.length===0" class="lc-empty">{{ t('No books match your search.') }}</div>
       <div v-if="!loading&&data.total>data.items.length" class="lc-empty" style="padding:8px">
-        <el-button text type="primary" @click="loadMore">Load more ({{data.total-data.items.length}} more)</el-button>
+        <el-button text type="primary" @click="loadMore">{{ t('Load more ({n} more)', {n:data.total-data.items.length}) }}</el-button>
       </div>
 
       <el-dialog v-model="dlg" :title="detail?detail.title:''" width="700">
@@ -70,21 +70,21 @@
           </div>
           <div style="flex:1;min-width:230px">
             <div class="kv" style="grid-template-columns:100px 1fr">
-              <span class="k">Author</span><span>{{detail.author}}</span>
-              <span class="k">Category</span><span>{{detail.category}}</span>
-              <span class="k">ISBN</span><span class="mono">{{detail.isbn}}</span>
-              <span class="k">Shelf</span><span>{{detail.shelf}}</span>
-              <span class="k">Copies</span><span><b>{{detail.available}}</b> / {{detail.total}} available</span>
+              <span class="k">{{ t('Author') }}</span><span>{{detail.author}}</span>
+              <span class="k">{{ t('Category') }}</span><span>{{detail.category}}</span>
+              <span class="k">{{ t('ISBN') }}</span><span class="mono">{{detail.isbn}}</span>
+              <span class="k">{{ t('Shelf') }}</span><span>{{detail.shelf}}</span>
+              <span class="k">{{ t('Copies') }}</span><span><b>{{detail.available}}</b> / {{detail.total}} {{ t('available') }}</span>
             </div>
             <div style="margin-top:10px">
-              <a v-if="detail.isbn" class="lc-muted" style="font-size:11.5px" :href="'https://openlibrary.org/isbn/'+detail.isbn" target="_blank" rel="noopener">View on Open Library ↗</a>
+              <a v-if="detail.isbn" class="lc-muted" style="font-size:11.5px" :href="'https://openlibrary.org/isbn/'+detail.isbn" target="_blank" rel="noopener">{{ t('View on Open Library ↗') }}</a>
             </div>
             <el-divider style="margin:12px 0"></el-divider>
             <div style="font-size:12.5px"><strong>Spring Cache · Redis</strong>
               <div style="margin-top:6px;display:flex;align-items:center;gap:10px;flex-wrap:wrap">
-                <span class="lc-muted">cache state:</span>
+                <span class="lc-muted">{{ t('cache state:') }}</span>
                 <el-tag size="small" round :type="cacheState==='HIT'?'success':'warning'">{{cacheState}}</el-tag>
-                <span class="lc-muted">TTL left:</span>
+                <span class="lc-muted">{{ t('TTL left:') }}</span>
                 <div class="ttlbar" style="flex:1;min-width:120px;max-width:220px"><i :style="{width:ttlPct+'%'}"></i></div>
                 <span class="mono" style="font-size:11px">{{ttlSec}}s</span>
               </div>
@@ -92,8 +92,8 @@
           </div>
         </div>
         <template #footer>
-          <el-button @click="dlg=false">Close</el-button>
-          <el-button type="primary" :disabled="!isLoggedIn||!detail||detail.available<=0" @click="borrow(detail)" :loading="borrowing===detail.id">Borrow this book</el-button>
+          <el-button @click="dlg=false">{{ t('Close') }}</el-button>
+          <el-button type="primary" :disabled="!isLoggedIn||!detail||detail.available<=0" @click="borrow(detail)" :loading="borrowing===detail.id">{{ t('Borrow this book') }}</el-button>
         </template>
       </el-dialog>
     </div>`,
@@ -136,12 +136,12 @@
       };
       const tickTtl=()=>{
         if(ttlTimer)clearInterval(ttlTimer);
-        const upd=()=>{ if(!detail.value){return;} const t=Redis.ttl('book:detail', detail.value.id); ttlSec.value=t; ttlPct.value=t?clamp(Math.round(t/300*100),0,100):0; if(t<=0){clearInterval(ttlTimer);} };
+        const upd=()=>{ if(!detail.value){return;} const tl=Redis.ttl('book:detail', detail.value.id); ttlSec.value=tl; ttlPct.value=tl?clamp(Math.round(tl/300*100),0,100):0; if(tl<=0){clearInterval(ttlTimer);} };
         upd(); ttlTimer=setInterval(upd,1000);
       };
 
       const borrow=async(b)=>{
-        const res=await callResult(http.post('/api/loan/api/order/borrow/'+b.id), 'Borrowed: '+b.title);
+        const res=await callResult(http.post('/api/loan/api/order/borrow/'+b.id), t('Borrowed: {n}', {n:b.title}));
         if(res.code===CODES.OK){
           borrowing.value=b.id;
           setTimeout(()=>{borrowing.value=null; reload(false);}, 250);

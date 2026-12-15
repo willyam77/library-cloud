@@ -23,17 +23,17 @@ view components and the global error handler, then mounts #app
         <nav class="lc-nav">
           <div v-for="r in nav" :key="r.name" class="lc-nav-item" :class="{active:current===r.name}" @click="go(r.name)">
             <span class="ico"><el-icon><component :is="r.icon"/></el-icon></span>
-            <span class="lc-nav-label">{{r.label}}</span>
+            <span class="lc-nav-label">{{ t(r.label) }}</span>
           </div>
           <div v-if="!isLoggedIn" class="lc-nav-item" :class="{active:current==='login'}" @click="go('login')">
             <span class="ico"><el-icon><component :is="'UserFilled'"/></el-icon></span>
-            <span class="lc-nav-label">Sign in</span>
+            <span class="lc-nav-label">{{ t('Sign in') }}</span>
           </div>
         </nav>
         <div class="lc-aside-foot">
           <div>WALID EL KOUTI · SOLO</div>
           <div>RAD v1.1 · 2025-11-26</div>
-          <div style="margin-top:4px;color:#8fa7ff">guests browse free</div>
+          <div style="margin-top:4px;color:#8fa7ff">{{ t('guests browse free') }}</div>
         </div>
       </aside>
 
@@ -42,15 +42,18 @@ view components and the global error handler, then mounts #app
         <header class="lc-topbar">
           <el-button text @click="collapsed=!collapsed" style="padding:6px"><el-icon :size="20"><component :is="collapsed?'Expand':'Fold'"/></el-icon></el-button>
           <h1>{{title}}</h1>
+          <el-button text class="lc-lang-btn" @click="toggleLang" :title="t('Language / 语言')">
+            <el-icon :size="14" style="margin-right:3px"><component :is="'SwitchFilled'"/></el-icon>{{ Lang.lang==='zh' ? 'EN' : '中文' }}
+          </el-button>
           <template v-if="isLoggedIn">
             <span class="lc-chip ok"><span class="dot"></span>{{Session.profile.realName}}</span>
             <span class="role-badge" :class="'role-'+Session.profile.role.toLowerCase()">{{Session.profile.role}}</span>
-            <span v-if="Session.profile.activeLoans!=null" class="lc-chip">{{Session.profile.activeLoans}} active</span>
-            <el-button text type="danger" @click="logout">Sign out</el-button>
+            <span v-if="Session.profile.activeLoans!=null" class="lc-chip">{{ t('{n} active', {n:Session.profile.activeLoans}) }}</span>
+            <el-button text type="danger" @click="logout">{{ t('Sign out') }}</el-button>
           </template>
           <template v-else>
-            <span class="lc-chip">visitor</span>
-            <el-button type="primary" size="small" @click="go('login')">Sign in</el-button>
+            <span class="lc-chip">{{ t('visitor') }}</span>
+            <el-button type="primary" size="small" @click="go('login')">{{ t('Sign in') }}</el-button>
           </template>
         </header>
         <main class="lc-views">
@@ -82,16 +85,18 @@ view components and the global error handler, then mounts #app
         return HomeView;
       });
       const titleMap={home:'Home',login:'Sign in',catalogue:'Book Catalogue',loans:'My Loans','admin-books':'Admin · Books & Stock','admin-readers':'Admin · Readers',governance:'Governance Lab'};
-      const title=computed(()=>titleMap[current.value]||'Library-Cloud');
-      const logout=()=>{ clearSession(); ElMsg.success('Signed out'); go('home'); };
+      const title=computed(()=>t(titleMap[current.value]||'Library-Cloud'));
+      const logout=()=>{ clearSession(); ElMsg.success(t('Signed out')); go('home'); };
 
       onMounted(()=>{ syncHash(); if(!location.hash)go('home'); });
-      return {collapsed,nav,current,viewComp,title,isLoggedIn,Session,go,logout};
+      return {collapsed,nav,current,viewComp,title,isLoggedIn,Session,Lang,toggleLang,go,logout};
     }
   };
 
   const app=createApp(App);
   app.use(ElementPlus);
+  app.config.globalProperties.t=t;      // site-wide bilingual UI
+  app.config.globalProperties.Lang=Lang;
   for(const [k,comp] of Object.entries(ElementPlusIconsVue)) app.component(k, comp);
   app.directive('cover', vCover);
   app.component('LoginView',LoginView);

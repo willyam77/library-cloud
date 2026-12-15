@@ -1,0 +1,2701 @@
+<!-- =====================================================================
+  Library-Cloud — FULL SINGLE-FILE DEMO (self-contained build).
+  Generated from the layered frontend/ + backend/ tree by scripts/build_full_demo.py.
+  Everything is inlined: SPA views, i18n (EN/中文), the simulated backend runtime
+  (gateway/reader/book/loan · Nacos · Redis · Sentinel · JWT) and the Libby AI
+  assistant. Open this file directly in any modern browser — no server needed.
+  Student: WALID EL KOUTI · 231091005 · Architecture-Based Software Development.
+  ==================================================================== -->
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://covers.openlibrary.org" crossorigin>
+  <link rel="dns-prefetch" href="https://covers.openlibrary.org">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <title>Library-Cloud · Distributed Library Lending System</title>
+  <meta name="description" content="Library-Cloud — a distributed library lending system in the mall-cloud style: reader / book / loan Spring Cloud microservices behind one gateway, governed by Nacos, OpenFeign, LoadBalancer, Sentinel, Redis cache and JWT." />
+  <link rel="stylesheet" href="https://unpkg.com/element-plus@2.6.3/dist/index.css" />
+  <style>
+/* =====================================================================
+ * Library-Cloud — frontend/css/styles.css
+ * Full SPA stylesheet (layout, hero, cards, covers, log panel, Element Plus polish)
+ * Extracted verbatim from the original single-file build (library-cloud.html).
+ * ===================================================================== */
+
+    :root{
+      --lc-bg:#0b1220; --lc-panel:#161c24; --lc-border:#263040;
+      --lc-text:#e6edf3; --lc-muted:#8b98a9;
+      --lc-accent:#4f6ef7; --lc-green:#3fb950; --lc-red:#f85149;
+      --lc-yellow:#d29922; --lc-purple:#bc8cff;
+      --ink:#151a26; --muted:#64748b; --page:#f5f6fa; --card:#ffffff; --line:#e8ecf3;
+      --grad:linear-gradient(135deg,#4f6ef7 0%,#8b5cf6 100%);
+      --shadow-sm:0 1px 2px rgba(23,35,61,.05),0 2px 8px rgba(23,35,61,.06);
+      --shadow-md:0 10px 28px rgba(23,35,61,.12);
+      --radius:14px;
+    }
+    *{box-sizing:border-box}
+    html,body{margin:0;padding:0;height:100%;}
+    body{font-family:'Inter',-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue","PingFang SC","Microsoft YaHei",sans-serif;background:var(--page);color:var(--ink);-webkit-font-smoothing:antialiased;}
+    #app{height:100%}
+    ::selection{background:rgba(79,110,247,.18)}
+
+    /* layout */
+    .lc-shell{display:flex;height:100vh;overflow:hidden}
+    .lc-aside{width:242px;flex:0 0 242px;background:linear-gradient(180deg,#0b1220 0%,#121a2b 100%);color:var(--lc-text);display:flex;flex-direction:column;border-right:1px solid var(--lc-border);transition:flex-basis .22s, width .22s}
+    .lc-aside.collapsed{flex-basis:64px;width:64px}
+    .lc-brand{padding:18px 16px 14px;display:flex;align-items:center;gap:11px;border-bottom:1px solid rgba(255,255,255,.07);min-height:62px}
+    .lc-logo{width:36px;height:36px;border-radius:10px;background:var(--grad);display:flex;align-items:center;justify-content:center;font-size:18px;flex:0 0 36px;box-shadow:0 4px 14px rgba(99,102,241,.45)}
+    .lc-brand-title{font-size:15px;font-weight:750;line-height:1.15;letter-spacing:.2px}
+    .lc-brand-sub{font-size:9.5px;color:var(--lc-muted);letter-spacing:.8px}
+    .lc-nav{flex:1;overflow-y:auto;padding:10px 8px}
+    .lc-nav-item{position:relative;display:flex;align-items:center;gap:11px;padding:10px 12px;border-radius:10px;color:#9aa7bd;cursor:pointer;font-size:13.5px;font-weight:550;user-select:none;white-space:nowrap;margin-bottom:3px;transition:background .18s ease,color .18s ease}
+    .lc-nav-item:hover{background:rgba(255,255,255,.06);color:#e6edf3}
+    .lc-nav-item.active{background:linear-gradient(90deg,rgba(99,102,241,.30),rgba(139,92,246,.10));color:#fff;box-shadow:inset 0 0 0 1px rgba(139,92,246,.25)}
+    .lc-nav-item.active::before{content:"";position:absolute;left:0;top:50%;transform:translateY(-50%);width:3px;height:18px;background:linear-gradient(180deg,#4f6ef7,#8b5cf6);border-radius:0 3px 3px 0}
+    .lc-nav-item .ico{font-size:17px;flex:0 0 18px;text-align:center}
+    .lc-nav-label{overflow:hidden}
+    .lc-aside.collapsed .lc-brand-title,.lc-aside.collapsed .lc-brand-sub,.lc-aside.collapsed .lc-nav-label{display:none}
+    .lc-aside.collapsed .lc-nav-item{justify-content:center;padding:12px 0}
+    .lc-aside-foot{padding:12px 14px;border-top:1px solid rgba(255,255,255,.07);font-size:10.5px;color:var(--lc-muted);line-height:1.6}
+    .lc-aside.collapsed .lc-aside-foot{display:none}
+
+    .lc-main{flex:1;display:flex;flex-direction:column;overflow:hidden;min-width:0}
+    .lc-topbar{height:58px;flex:0 0 58px;background:rgba(255,255,255,.88);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);display:flex;align-items:center;padding:0 18px;gap:12px;z-index:5}
+    .lc-topbar h1{font-size:16.5px;margin:0;font-weight:700;color:var(--ink);flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;letter-spacing:-.2px}
+    .lc-chip{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;padding:4px 10px;border-radius:20px;background:#eef1fe;color:#4353c9;font-weight:600;white-space:nowrap}
+    .lc-chip.warn{background:#fff4e0;color:#a3650f}
+    .lc-chip.danger{background:#fdecec;color:#c0392b}
+    .lc-chip.ok{background:#e6f7ed;color:#1e8449}
+    .lc-chip .dot{width:6px;height:6px;border-radius:50%;background:currentColor}
+    .lc-views{flex:1;overflow-y:auto;padding:22px;background:var(--page)}
+    .lc-container{max-width:1360px;margin:0 auto;width:100%}
+    @media(max-width:640px){.lc-views{padding:12px}}
+    @media(max-width:480px){
+      .lc-topbar{padding:0 12px;gap:8px}
+      .lc-topbar h1{font-size:14px}
+      .lc-topbar .el-button{padding:6px 9px}
+      .lc-chip{font-size:10.5px;padding:3px 8px}
+    }
+
+    .lc-card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px;margin-bottom:16px;box-shadow:var(--shadow-sm)}
+    .lc-card-title{font-size:14.5px;font-weight:700;margin:0 0 12px;display:flex;align-items:center;gap:8px;letter-spacing:-.1px}
+    .lc-grid{display:grid;gap:14px}
+    .lc-muted{color:var(--muted)}
+    .mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace}
+
+    /* view transition */
+    .lc-fade-enter-active,.lc-fade-leave-active{transition:opacity .16s ease,transform .16s ease}
+    .lc-fade-enter-from{opacity:0;transform:translateY(8px)}
+    .lc-fade-leave-to{opacity:0;transform:translateY(-6px)}
+
+    /* hero (home) */
+    .lc-hero{position:relative;border-radius:20px;padding:clamp(26px,4vw,46px);margin-bottom:18px;background:linear-gradient(120deg,#141a38 0%,#312e81 45%,#4f46e5 78%,#7c3aed 100%);color:#fff;overflow:hidden;box-shadow:0 18px 44px rgba(67,56,202,.30)}
+    .lc-hero::before{content:"";position:absolute;right:-120px;top:-140px;width:380px;height:380px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.16),transparent 65%)}
+    .lc-hero::after{content:"";position:absolute;left:35%;bottom:-170px;width:330px;height:330px;border-radius:50%;background:radial-gradient(circle,rgba(124,58,237,.40),transparent 65%)}
+    .lc-hero-inner{position:relative;z-index:1;display:flex;gap:30px;align-items:center;flex-wrap:wrap}
+    .lc-hero-text{flex:1;min-width:260px}
+    .lc-hero-badge{display:inline-flex;align-items:center;gap:7px;font-size:11px;font-weight:650;letter-spacing:.5px;text-transform:uppercase;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.22);padding:5px 12px;border-radius:20px;margin-bottom:14px}
+    .lc-hero h1{margin:0 0 12px;font-size:clamp(26px,4.4vw,42px);font-weight:800;letter-spacing:-.6px;line-height:1.12}
+    .lc-hero .grad{background:linear-gradient(90deg,#a5b4fc,#e9d5ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+    .lc-hero p{margin:0 0 20px;font-size:clamp(13px,1.5vw,15px);line-height:1.65;color:rgba(255,255,255,.82);max-width:560px}
+    .lc-hero-cta{display:flex;gap:10px;flex-wrap:wrap}
+    .lc-hero-cta .el-button{height:44px;padding:0 22px;font-size:14.5px}
+    .lc-hero-cta .el-button--primary{background:#fff;color:#4338ca;border:none}
+    .lc-hero-cta .el-button--primary:hover{background:#f1f3ff}
+    .lc-hero-cta .el-button--default{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.30);color:#fff}
+    .lc-hero-cta .el-button--default:hover{background:rgba(255,255,255,.20)}
+    .lc-hero-chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:18px}
+    .lc-hero-chips span{font-size:10.5px;font-weight:650;font-family:ui-monospace,monospace;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.18);color:rgba(255,255,255,.85);padding:3px 9px;border-radius:14px}
+    .lc-hero-art{display:flex;gap:0;align-items:flex-end;flex:0 0 auto;padding-right:8px}
+    .lc-hero-art .hc{width:clamp(60px,7vw,86px);aspect-ratio:2/3;border-radius:8px;overflow:hidden;box-shadow:0 12px 30px rgba(0,0,0,.45);border:2px solid rgba(255,255,255,.35);position:relative}
+    .lc-hero-art .hc img{width:100%;height:100%;object-fit:cover;position:absolute;inset:0;z-index:1}
+    .lc-hero-art .hc:nth-child(1){transform:rotate(-8deg) translateY(10px)}
+    .lc-hero-art .hc:nth-child(2){transform:rotate(-3deg) translateY(2px);z-index:1}
+    .lc-hero-art .hc:nth-child(3){transform:rotate(3deg) translateY(4px);z-index:2}
+    .lc-hero-art .hc:nth-child(4){transform:rotate(9deg) translateY(14px)}
+
+    /* stat tiles */
+    .lc-stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:18px}
+    .lc-stat-tile{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px;box-shadow:var(--shadow-sm);transition:transform .18s ease,box-shadow .18s ease}
+    .lc-stat-tile:hover{transform:translateY(-2px);box-shadow:var(--shadow-md)}
+    .lc-stat-tile .ico{width:30px;height:30px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:15px;margin-bottom:8px}
+    .lc-stat-tile .v{font-size:22px;font-weight:800;letter-spacing:-.5px;font-variant-numeric:tabular-nums}
+    .lc-stat-tile .l{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-top:2px}
+
+    /* book cards + covers */
+    .lc-book-card{transition:transform .2s ease,box-shadow .2s ease,border-color .2s ease}
+    .lc-book-card:hover{transform:translateY(-4px);box-shadow:var(--shadow-md);border-color:#d3dcef}
+    .lc-cover{position:relative;aspect-ratio:2/3;border-radius:10px;overflow:hidden;display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+    .lc-cover img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:1;opacity:0;transition:opacity .35s ease}
+    .lc-cover img.lc-loaded{opacity:1}
+    .lc-cover.lc-loading::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(110deg,rgba(255,255,255,0) 30%,rgba(255,255,255,.18) 50%,rgba(255,255,255,0) 70%);background-size:220% 100%;animation:lc-shimmer 1.5s linear infinite}
+    @keyframes lc-shimmer{0%{background-position:220% 0}100%{background-position:-220% 0}}
+    .lc-cover .ph{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;color:#fff;padding:10px;text-align:center}
+    .lc-cover .ph .big{font-size:30px;font-weight:800;opacity:.9;letter-spacing:1px}
+    .lc-cover .ph .sm{font-size:10.5px;font-weight:600;opacity:.85;line-height:1.35;word-break:break-word}
+    .lc-cover .stock{position:absolute;top:8px;right:8px;z-index:2;background:rgba(15,23,42,.72);backdrop-filter:blur(4px);color:#fff;font-size:10.5px;font-weight:700;padding:3px 8px;border-radius:12px}
+    .lc-cover .stock.out{background:rgba(190,18,60,.88)}
+    .lc-book-title{font-size:13.5px;font-weight:700;line-height:1.35;margin-top:10px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.6em}
+    .lc-book-author{font-size:11.5px;color:var(--muted);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+    /* skeletons */
+    .lc-skel-card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:14px}
+    .lc-skel-card .sq{width:100%;aspect-ratio:2/3;border-radius:10px;margin-bottom:10px;display:block}
+
+    /* architecture strip */
+    .lc-arch{display:flex;align-items:stretch;gap:10px;flex-wrap:wrap}
+    .lc-arch-box{border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;min-width:150px;flex:1;background:#fbfcfe}
+    .lc-arch-box .t{font-size:12.5px;font-weight:700;display:flex;align-items:center;gap:6px}
+    .lc-arch-box .d{font-size:10.5px;color:var(--muted);margin-top:4px;line-height:1.5}
+    .lc-arch-arrow{align-self:center;color:#94a3b8;font-size:18px;font-weight:700;flex:0 0 auto}
+    .role-card-ico{width:40px;height:40px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:20px;margin-bottom:10px}
+    .role-card h3{margin:0 0 6px;font-size:15px;font-weight:700}
+    .role-card p{margin:0 0 10px;font-size:12.5px;color:var(--muted);line-height:1.65}
+
+    /* Open Library import rows */
+    .ol-row{display:flex;gap:12px;align-items:center;padding:10px 4px;border-bottom:1px solid var(--line)}
+    .ol-row:last-child{border-bottom:none}
+    .ol-row .t{font-size:13px;font-weight:650}
+    .ol-row .m{font-size:11.5px;color:var(--muted);margin-top:2px}
+    .ol-row .lc-cover{width:44px;flex:0 0 44px;border-radius:6px}
+
+    /* infra / log */
+    .lc-log{background:var(--lc-bg);color:var(--lc-text);border-radius:10px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:11.5px;line-height:1.55;padding:12px 14px;max-height:340px;overflow-y:auto}
+    .lc-log .ln{white-space:pre-wrap;word-break:break-word;border-bottom:1px solid #1c2430;padding:2px 0}
+    .lc-log .tag{display:inline-block;min-width:64px;font-weight:700}
+    .lc-log .t-gw{color:var(--lc-accent)}
+    .lc-log .t-reader{color:var(--lc-green)}
+    .lc-log .t-book{color:var(--lc-yellow)}
+    .lc-log .t-loan{color:var(--lc-purple)}
+    .lc-log .t-feign{color:#79c0ff}
+    .lc-log .t-cache{color:#f0883e}
+    .lc-log .t-sentinel{color:var(--lc-red)}
+    .lc-log .t-nacos{color:#56d364}
+    .lc-log .t-redis{color:var(--lc-red)}
+    .lc-log .t-ok{color:var(--lc-green)}
+    .lc-log .t-err{color:var(--lc-red)}
+    .lc-log .t-time{color:var(--lc-muted)}
+
+    .port-chip{display:inline-block;font-family:ui-monospace,monospace;font-size:11px;font-weight:700;padding:2px 8px;border-radius:6px;color:#fff}
+    .port-8071{background:#3fb950}.port-8072{background:#bc8cff}.port-8081{background:#d29922}.port-8091{background:#4ea1ff}
+    .kv{display:grid;grid-template-columns:120px 1fr;gap:6px 12px;font-size:12.5px}
+    .kv .k{color:var(--muted)}
+    .ttlbar{height:6px;border-radius:3px;background:#e4e9f2;overflow:hidden}
+    .ttlbar>i{display:block;height:100%;background:linear-gradient(90deg,#f0883e,#4f6ef7);transition:width .4s linear}
+
+    .role-badge{font-size:10px;font-weight:700;padding:2px 7px;border-radius:10px;text-transform:uppercase;letter-spacing:.4px}
+    .role-admin{background:#fdecec;color:#c0392b}
+    .role-reader{background:#eef3fb;color:#2b5fa6}
+    .role-visitor{background:#eef0f3;color:#6b7785}
+    .st-BORROWED{background:#e6f7ed;color:#1e8449}
+    .st-OVERDUE{background:#fdecec;color:#c0392b}
+    .st-RETURNED{background:#eef0f3;color:#6b7785}
+    .st-pill{font-size:10.5px;font-weight:700;padding:2px 8px;border-radius:10px}
+
+    .seed-table{width:100%;border-collapse:collapse;font-size:12px}
+    .seed-table th,.seed-table td{padding:6px 8px;border-bottom:1px solid #21262d;text-align:left}
+    .seed-table th{color:var(--lc-muted);font-weight:600;font-size:10.5px;text-transform:uppercase;letter-spacing:.4px}
+    .seed-table td{color:var(--lc-text)}
+
+    /* scrollbars */
+    .lc-views::-webkit-scrollbar{width:10px}
+    .lc-views::-webkit-scrollbar-thumb{background:#ccd4e2;border-radius:8px;border:2px solid var(--page)}
+    .lc-log::-webkit-scrollbar,.lc-nav::-webkit-scrollbar{width:8px}
+    .lc-log::-webkit-scrollbar-thumb,.lc-nav::-webkit-scrollbar-thumb{background:#2c3546;border-radius:8px}
+
+    /* Element Plus polish */
+    .el-button{border-radius:9px;font-weight:600;transition:all .18s ease}
+    .el-button:active{transform:scale(.98)}
+    .el-button--primary{--el-button-bg-color:#4f6ef7;--el-button-border-color:#4f6ef7;--el-button-hover-bg-color:#6380ff;--el-button-hover-border-color:#6380ff;background:linear-gradient(135deg,#4f6ef7,#6366f1)}
+    .el-button--primary:hover{transform:translateY(-1px);box-shadow:0 6px 16px rgba(79,110,247,.35)}
+    .el-dialog{border-radius:16px}
+    .el-dialog__header{padding-bottom:12px;margin-right:0;border-bottom:1px solid var(--line)}
+    .el-input__wrapper,.el-select__wrapper{border-radius:9px}
+    .el-table{--el-table-header-bg-color:#f7f9fc;border-radius:12px;overflow:hidden}
+    .el-table th.el-table__cell{font-weight:650;color:#475569}
+    .el-message{border-radius:12px;box-shadow:var(--shadow-md)}
+    .el-tag{border-radius:8px}
+    .el-alert{border-radius:12px}
+    .el-skeleton{--el-skeleton-color:#eef1f7;--el-skeleton-to-color:#f7f9fd}
+
+    /* responsive */
+    @media(max-width:860px){
+      .lc-shell{flex-direction:column}
+      .lc-aside{flex:0 0 auto;width:100%;flex-basis:auto;flex-direction:row;align-items:center;height:auto;border-right:none;border-bottom:1px solid var(--lc-border);overflow-x:auto}
+      .lc-aside.collapsed{flex-basis:auto}
+      .lc-brand{border-bottom:none;min-height:auto;padding:10px 12px}
+      .lc-nav{display:flex;flex-direction:row;padding:0 6px;overflow-x:auto}
+      .lc-nav-item{margin:0 2px;border-radius:8px}
+      .lc-nav-item.active::before{display:none}
+      .lc-aside-foot{display:none}
+      .lc-aside.collapsed .lc-nav-label{display:inline}
+      .lc-hero-art{display:none}
+      .lc-arch{flex-direction:column}
+      .lc-arch-arrow{transform:rotate(90deg);align-self:center}
+    }
+    .el-table{font-size:13px}
+    .el-message-box{max-width:92vw}
+    .lc-page-title{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:14px}
+    .lc-page-title h2{font-size:21px;margin:0;font-weight:750;letter-spacing:-.3px}
+    .lc-page-title .desc{font-size:12.5px;color:#6b7785;margin-top:3px}
+    .lc-empty{text-align:center;padding:40px 16px;color:#9aa6b2}
+    .lc-flow{font-family:ui-monospace,monospace;font-size:11.5px;background:#0f1419;color:#c9d1d9;border-radius:8px;padding:10px 12px;line-height:1.7;overflow-x:auto}
+    .lc-flow .s{color:#8b98a9}
+    .lc-flow .hl{color:#4ea1ff;font-weight:600}
+
+    /* language switcher (topbar) */
+    .lc-lang-btn{ font-weight:700; letter-spacing:.4px; color:#4353c9 !important; padding:6px 10px !important; }
+    .lc-lang-btn:hover{ background:#eef1fe !important; }
+
+</style>
+  <style>
+/* =====================================================================
+ * Library-Cloud — frontend/css/chatbot.css
+ * Libby — AI chatbot assistant widget (floating button + chat panel).
+ * Uses the SPA design tokens from styles.css (--grad, --card, --line…).
+ * ===================================================================== */
+
+  .lc-chat-root{ position:fixed; right:20px; bottom:20px; z-index:3200; font-family:inherit; }
+
+  /* ---------- floating action button ---------- */
+  .lc-chat-fab{
+    position:relative; width:56px; height:56px; border:none; border-radius:50%;
+    background:var(--grad); color:#fff; cursor:pointer; display:flex; align-items:center; justify-content:center;
+    box-shadow:0 10px 26px rgba(99,102,241,.45); transition:transform .18s ease, box-shadow .18s ease;
+  }
+  .lc-chat-fab:hover{ transform:translateY(-2px) scale(1.04); box-shadow:0 14px 30px rgba(99,102,241,.55); }
+  .lc-chat-fab.pulse{ animation:lc-chat-pulse 1.4s ease-in-out infinite; }
+  @keyframes lc-chat-pulse{ 0%,100%{ box-shadow:0 10px 26px rgba(99,102,241,.45);} 50%{ box-shadow:0 10px 26px rgba(99,102,241,.85);} }
+  .lc-chat-dot{
+    position:absolute; top:2px; right:2px; width:11px; height:11px; border-radius:50%;
+    background:#3fb950; border:2px solid #fff;
+  }
+  .lc-chat-fab-tip{
+    position:absolute; right:64px; top:50%; transform:translateY(-50%);
+    background:#151a26; color:#e6edf3; font-size:11.5px; font-weight:600; letter-spacing:.2px;
+    padding:5px 10px; border-radius:8px; white-space:nowrap; opacity:0; pointer-events:none;
+    transition:opacity .16s ease;
+  }
+  .lc-chat-fab:hover .lc-chat-fab-tip{ opacity:1; }
+
+  /* ---------- panel ---------- */
+  .lc-chat-panel{
+    width:min(384px, calc(100vw - 32px)); height:min(584px, calc(100vh - 90px));
+    background:var(--card); border:1px solid var(--line); border-radius:16px;
+    box-shadow:0 24px 60px rgba(23,35,61,.28); display:flex; flex-direction:column; overflow:hidden;
+  }
+  .lc-chat-pop-enter-active,.lc-chat-pop-leave-active{ transition:opacity .18s ease, transform .18s ease; }
+  .lc-chat-pop-enter-from,.lc-chat-pop-leave-to{ opacity:0; transform:translateY(14px) scale(.97); }
+
+  .lc-chat-head{
+    display:flex; align-items:center; gap:10px; padding:12px 14px; color:#fff;
+    background:linear-gradient(120deg,#141a38 0%,#312e81 55%,#4f46e5 100%);
+  }
+  .lc-chat-avatar{
+    width:34px; height:34px; flex:0 0 34px; border-radius:10px; display:flex; align-items:center; justify-content:center;
+    background:rgba(255,255,255,.16); border:1px solid rgba(255,255,255,.25);
+  }
+  .lc-chat-head-txt{ flex:1; min-width:0; }
+  .lc-chat-title{ font-size:13.5px; font-weight:750; letter-spacing:.1px; }
+  .lc-chat-sub{ font-size:9.5px; opacity:.78; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; }
+  .lc-chat-head-btn{ color:#fff !important; padding:6px !important; }
+  .lc-chat-head-btn:hover{ background:rgba(255,255,255,.14) !important; }
+
+  /* ---------- messages ---------- */
+  .lc-chat-body{ flex:1; overflow-y:auto; padding:14px 14px 8px; background:#f7f8fc; display:flex; flex-direction:column; gap:10px; }
+  .lc-chat-row{ display:flex; }
+  .lc-chat-row.is-user{ justify-content:flex-end; }
+  .lc-chat-row.is-assistant,.lc-chat-row.is-error{ justify-content:flex-start; }
+  .lc-chat-bubble{
+    max-width:82%; padding:9px 12px; border-radius:13px; font-size:13px; line-height:1.5;
+    white-space:pre-wrap; word-break:break-word; box-shadow:0 1px 2px rgba(23,35,61,.06);
+  }
+  .lc-chat-row.is-user .lc-chat-bubble{ background:var(--grad); color:#fff; border-bottom-right-radius:4px; }
+  .lc-chat-row.is-assistant .lc-chat-bubble{ background:#fff; color:var(--ink); border:1px solid var(--line); border-bottom-left-radius:4px; }
+  .lc-chat-row.is-error .lc-chat-bubble{ background:#fdecec; color:#b03024; border:1px solid #f5c2be; border-bottom-left-radius:4px; font-size:12.5px; }
+
+  /* typing indicator */
+  .lc-chat-bubble.typing{ display:flex; gap:5px; align-items:center; padding:12px 14px; }
+  .lc-chat-bubble.typing span{ width:6px; height:6px; border-radius:50%; background:#9aa7bd; animation:lc-chat-blink 1.2s infinite ease-in-out; }
+  .lc-chat-bubble.typing span:nth-child(2){ animation-delay:.18s; }
+  .lc-chat-bubble.typing span:nth-child(3){ animation-delay:.36s; }
+  @keyframes lc-chat-blink{ 0%,80%,100%{ opacity:.25; transform:scale(.85);} 40%{ opacity:1; transform:scale(1);} }
+
+  /* suggestion chips */
+  .lc-chat-suggest{ display:flex; flex-wrap:wrap; gap:7px; padding-top:4px; }
+  .lc-chat-chip{
+    border:1px solid #d9def3; background:#fff; color:#4353c9; font-size:11.5px; font-weight:600;
+    border-radius:16px; padding:6px 11px; cursor:pointer; transition:all .15s ease; text-align:left;
+  }
+  .lc-chat-chip:hover{ background:var(--grad); border-color:transparent; color:#fff; }
+
+  /* ---------- input row ---------- */
+  .lc-chat-input{ display:flex; align-items:flex-end; gap:8px; padding:10px 12px; border-top:1px solid var(--line); background:var(--card); }
+  .lc-chat-input .el-textarea__inner{ border-radius:10px; font-size:13px; }
+  .lc-chat-send{ flex:0 0 auto; height:38px; border-radius:10px; }
+
+  @media(max-width:640px){
+    .lc-chat-root{ right:12px; bottom:12px; }
+    .lc-chat-panel{ height:min(560px, calc(100vh - 70px)); }
+  }
+
+</style> <!-- Libby AI assistant widget -->
+</head>
+<body>
+  <div id="app"></div>
+
+  <!-- ===================================================================
+    Library-Cloud — separated build (was a single self-contained HTML file).
+    Load order matters: the backend runtime modules model the RAD architecture
+    (gateway :7000 -> loan :8091 -> reader :8071/:8072 / book :8081; Nacos, Redis,
+    Sentinel, JWT) and must be defined before the SPA boots.
+    Student: WALID EL KOUTI · 231091005 · Architecture-Based Software Dev.
+    ==================================================================== -->
+  <script src="https://unpkg.com/vue@3.4.21/dist/vue.global.prod.js"></script> <!-- CDN -->
+  <script src="https://unpkg.com/element-plus@2.6.3/dist/index.full.min.js"></script> <!-- CDN -->
+  <script src="https://unpkg.com/@element-plus/icons-vue@2.3.1/dist/index.iife.min.js"></script> <!-- CDN -->
+  <script>
+/* =====================================================================
+ * Library-Cloud — frontend/js/globals.js
+ * Shared SPA globals: Vue 3 composition API + Element Plus messaging.
+ * Loaded FIRST (before the backend runtime modules) because the simulated
+ * Nacos / Redis / Sentinel stores are built on Vue's reactive().
+ * Extracted verbatim from the original single-file build (library-cloud.html).
+ * ===================================================================== */
+
+  const { createApp, ref, reactive, computed, shallowRef, onMounted, watch, nextTick } = Vue;
+  const ElMsg = ElementPlus.ElMessage;
+  const ElMsgBox = ElementPlus.ElMessageBox;
+  const ElNotif = ElementPlus.ElNotification;
+
+</script> <!-- front-end SPA -->
+  <script>
+/* =====================================================================
+ * Library-Cloud — frontend/js/i18n.js
+ * Site-wide bilingual UI (English ⇄ 简体中文).
+ * English UI strings are used directly as dictionary keys: t('Sign in')
+ * returns the key itself in English mode, its Chinese mapping in zh mode,
+ * and unknown keys fall back to the original string. t() reads the
+ * reactive Lang.lang, so every template that renders t(...) re-renders
+ * when the language toggles. tb() translates backend business messages
+ * at the toast boundary (session.js callResult).
+ * ===================================================================== */
+
+  /* ---------- reactive language store (persisted) ---------- */
+  const Lang = Vue.reactive({ lang: (function(){ try{ return localStorage.getItem('lc-lang') || 'en'; }catch(e){ return 'en'; } })() });
+  function setLang(l){
+    Lang.lang = l;
+    try{ localStorage.setItem('lc-lang', l); }catch(e){}
+    try{ document.documentElement.lang = (l==='zh') ? 'zh-CN' : 'en'; }catch(e){}
+  }
+  function toggleLang(){ setLang(Lang.lang==='zh' ? 'en' : 'zh'); }
+
+  /* ---------- core translator ----------
+   * t('Sign in')                          -> plain string
+   * t('{n} available', {n: b.available})  -> {name} interpolation
+   */
+  function t(s, vars){
+    let out = s;
+    if(Lang.lang==='zh'){ const v = I18N_ZH[s]; if(v!=null) out = v; }
+    if(vars){ for(const k in vars){ out = String(out).split('{'+k+'}').join(vars[k]); } }
+    return out;
+  }
+
+  /* ---------- backend business messages -> zh (used at toast boundary) ---------- */
+  const BACKEND_ZH_EXACT = {
+    'Invalid username or password': '用户名或密码错误',
+    'You can only return your own loans': '只能归还本人的借阅记录',
+    'Renewal limit reached': '已达续借次数上限',
+    'Loan persistence failed; stock compensated': '借阅入库失败，库存已回补',
+    'loan not found': '借阅记录不存在',
+    'Circuit open: returning degraded OrderVO': '熔断开启：返回降级 OrderVO',
+    'success': '成功'
+  };
+  const BACKEND_ZH_CODE = {
+    A0401: '未授权 — 令牌缺失、过期或被篡改',
+    A0403: '需要管理员角色',
+    B0101: '读者不存在',
+    B0102: '账户已被冻结',
+    B0201: '图书不存在',
+    B0202: '库存不足',
+    B0301: '达到借阅上限',
+    B0302: '您已持有此书未归还',
+    B0401: '逾期图书不可续借',
+    B0402: '借阅已归还',
+    S0501: '请求过于频繁（流控）',
+    S0502: '降级响应（fallback）',
+    E0500: '内部错误'
+  };
+  function tb(msg, code){
+    if(Lang.lang!=='zh') return msg;
+    const m = String(msg||'');
+    if(BACKEND_ZH_EXACT[m]!=null) return BACKEND_ZH_EXACT[m];
+    if(m.indexOf('Borrow limit reached')===0) return '达到借阅上限' + m.slice('Borrow limit reached'.length);
+    if(code && BACKEND_ZH_CODE[code]!=null && m===CODE_MSG[code]) return BACKEND_ZH_CODE[code];
+    if(code && BACKEND_ZH_CODE[code]!=null && !m) return BACKEND_ZH_CODE[code];
+    return m;
+  }
+
+  /* ---------- zh dictionary (English string -> 简体中文) ---------- */
+  const I18N_ZH = {
+
+    /* ---- language switcher ---- */
+    'Language / 语言': 'Language / 语言',
+
+    /* ---- shell / nav ---- */
+    'Home': '首页',
+    'Catalogue': '图书目录',
+    'My Loans': '我的借阅',
+    'Admin · Books': '管理 · 图书',
+    'Admin · Readers': '管理 · 读者',
+    'Governance Lab': '治理实验室',
+    'Sign in': '登录',
+    'Sign out': '退出登录',
+    'Signed out': '已退出登录',
+    'visitor': '访客',
+    '{n} active': '在借 {n} 本',
+    'guests browse free': '访客可自由浏览',
+    'Book Catalogue': '图书目录',
+    'Admin · Books & Stock': '管理 · 图书与库存',
+
+    /* ---- home ---- */
+    'Distributed library · live microservice simulation': '分布式图书馆 · 微服务实时仿真',
+    'Your library,': '你的图书馆，',
+    'in the cloud': '云端之上',
+    '.': '。',
+    'Borrow, renew and return books through a real distributed pipeline — an API gateway with JWT auth, service discovery, load balancing, flow control, circuit breaking and Redis caching — all running live in your browser. No account needed to browse the shelf.':
+      '借阅、续借与归还图书，全程经过真实的分布式流水线 —— 带 JWT 认证的 API 网关、服务发现、负载均衡、流控、熔断与 Redis 缓存 —— 全部在你的浏览器中实时运行。浏览书架无需注册账号。',
+    'Browse the catalogue →': '浏览图书目录 →',
+    'My loans': '我的借阅',
+    'Titles': '馆藏书名',
+    'Copies on shelf': '在架副本',
+    'Available now': '当前可借',
+    'Active loans': '进行中借阅',
+    'Readers': '读者数',
+    'Services UP': '在线服务',
+    'On the shelf now': '现在在架',
+    'View all {n} titles →': '查看全部 {n} 本藏书 →',
+    'Request path — every click travels the whole pipeline': '请求链路 — 每一次点击都走完整流水线',
+    'Browser SPA': '浏览器 SPA',
+    'Vue 3 + Element Plus · single page, no build step': 'Vue 3 + Element Plus · 单页应用，无需构建',
+    'Gateway :7000': '网关 :7000',
+    'Loan :8091': '借阅服务 :8091',
+    'Orchestrator · business rules · Sentinel resources': '编排器 · 业务规则 · Sentinel 资源',
+    'Reader :8071/:8072': '读者服务 :8071/:8072',
+    'Auth + profiles · 2 instances behind LoadBalancer': '认证 + 资料 · LoadBalancer 后双实例',
+    'Book :8081': '图书服务 :8081',
+    'Catalogue + stock · Redis-cached details': '目录 + 库存 · 详情走 Redis 缓存',
+    'Nacos · discovery + config :8848': 'Nacos · 注册发现 + 配置 :8848',
+    'Redis · Spring Cache :6379': 'Redis · Spring 缓存 :6379',
+    'Sentinel · flow + circuit :8858': 'Sentinel · 限流 + 熔断 :8858',
+    'Open Library · covers + import': 'Open Library · 封面 + 导入',
+    'For guests': '访客专区',
+    'Browse and search the whole catalogue without an account. Open any book for stock, shelf location and its live Redis cache state.':
+      '无需账号即可浏览与检索全部图书。点开任意图书可查看库存、架位与实时 Redis 缓存状态。',
+    'Open the catalogue →': '打开图书目录 →',
+    'For readers': '读者专区',
+    'Sign in to borrow available copies, renew loans (up to 2 × 15 days) and return anytime. Business rules BR-1…BR-8 guard every step.':
+      '登录后可借阅在架图书、续借（最多 2 次 × 15 天）并随时归还。业务规则 BR-1…BR-8 守护每一步。',
+    'My loans →': '我的借阅 →',
+    'Sign in →': '登录 →',
+    'For admins': '管理员专区',
+    'Manage books and stock, run the overdue scan, hot-push Nacos config and fire Sentinel flow/circuit demos in the Governance Lab.':
+      '管理图书与库存、执行逾期扫描、热推送 Nacos 配置，并在治理实验室演示 Sentinel 限流与熔断。',
+    'Open the Governance Lab →': '打开治理实验室 →',
+
+    /* ---- catalogue ---- */
+    'Search the shelf and borrow an available copy — the borrow flow crosses gateway → loan → reader → book (Feign). Guests browse freely.':
+      '检索书架并借阅可借副本 —— 借阅流程跨越 网关 → 借阅服务 → 读者服务 → 图书服务（Feign）。访客可自由浏览。',
+    'Browsing as guest · sign in to borrow': '访客模式浏览 · 登录后可借阅',
+    'Title / author / category / ISBN': '书名 / 作者 / 分类 / ISBN',
+    'Category': '分类',
+    'Search': '搜索',
+    'Reset': '重置',
+    '{n} title(s)': '{n} 本图书',
+    'Browsing as a guest — no account needed': '访客浏览 — 无需账号',
+    'Open any book for details, stock and its live Redis cache state. Sign in with a demo account to borrow.':
+      '点开任意图书查看详情、库存与实时 Redis 缓存状态。使用演示账号登录即可借阅。',
+    '{n} available': '可借 {n} 本',
+    'out of stock': '已无库存',
+    'Detail': '详情',
+    'Borrow': '借阅',
+    'No books match your search.': '没有符合检索条件的图书。',
+    'Load more ({n} more)': '加载更多（还有 {n} 本）',
+    'Author': '作者',
+    'Shelf': '架位',
+    'Copies': '副本数',
+    'available': '可借',
+    'View on Open Library ↗': '在 Open Library 查看 ↗',
+    'cache state:': '缓存状态：',
+    'TTL left:': '剩余 TTL：',
+    'Close': '关闭',
+    'Borrow this book': '借阅此书',
+
+    /* ---- login ---- */
+    'A distributed library lending system · Spring Cloud governance stack': '分布式图书馆借阅系统 · Spring Cloud 治理栈',
+    'Username': '用户名',
+    'Password': '密码',
+    'Quick demo accounts': '快速演示账号',
+    '(blocked)': '（冻结）',
+    'JWT HS256 · 2h expiry · Authorization header only.<br/>Guests can browse the whole catalogue without an account — signing in unlocks borrowing.':
+      'JWT HS256 · 2 小时有效期 · 仅通过 Authorization 头传递。<br/>访客无需账号即可浏览全部图书 —— 登录后解锁借阅功能。',
+    'Enter username and password': '请输入用户名和密码',
+    'Welcome, {n}': '欢迎，{n}',
+
+    /* ---- my loans ---- */
+    'Aggregated OrderVO (loan + reader + book) returned by one request to the orchestrating loan service.':
+      '聚合 OrderVO（借阅 + 读者 + 图书）—— 一次请求即由编排方借阅服务返回。',
+    'Refresh': '刷新',
+    'You have no loans yet — borrow from the catalogue.': '暂无借阅记录 —— 去图书目录借一本书吧。',
+    'Book': '图书',
+    'Status': '状态',
+    'Borrowed': '借出日期',
+    'Due': '应还日期',
+    'Renewed': '已续借',
+    'Actions': '操作',
+    'overdue by {n}d': '已逾期 {n} 天',
+    'Renew': '续借',
+    'Return': '归还',
+    'Renewed +15 days': '续借成功，+15 天',
+    'Borrowed: {n}': '借阅成功：《{n}》',
+    'Return "{n}"? Stock will be restored.': '确认归还《{n}》？库存将自动回补。',
+    'Confirm': '确认',
+    'Returned · ': '归还成功 · ',
+    'on time': '按时归还',
+    '{n} day(s) late': '逾期 {n} 天',
+
+    /* ---- admin · books ---- */
+    'FR-07 — create/edit books and adjust total copies; available copies change accordingly. Feed the catalogue from Open Library.':
+      'FR-07 — 新建/编辑图书并调整总副本数；可借副本随之变化。支持从 Open Library 补充馆藏。',
+    'Import from Open Library': '从 Open Library 导入',
+    'New book': '新增图书',
+    'Filter': '筛选',
+    'Cover': '封面',
+    'Title': '书名',
+    'Stock': '库存',
+    'Edit': '编辑',
+    'Edit book': '编辑图书',
+    'Total copies': '总副本数',
+    'Cancel': '取消',
+    'Save': '保存',
+    'Saved': '已保存',
+    'Search the public <b>Open Library</b> database (openlibrary.org) and import any title straight into your catalogue through the gateway — imported books get a live cover automatically.':
+      '检索公开的 <b>Open Library</b> 数据库（openlibrary.org），将任意书目经网关直接导入馆藏 —— 导入的图书自动获取实时封面。',
+    'Querying openlibrary.org…': '正在查询 openlibrary.org…',
+    '{n} editions': '{n} 个版本',
+    'no ISBN — gradient cover': '无 ISBN — 渐变封面',
+    'Import': '导入',
+    'Imported ✓': '已导入 ✓',
+    'Results from Open Library appear here.': 'Open Library 的检索结果将显示在这里。',
+    'Done': '完成',
+    'Type a search query first': '请先输入检索关键词',
+    'No results on Open Library for this query — try another wording.': 'Open Library 没有匹配结果 —— 换个关键词试试。',
+    'Open Library unreachable ({n}) — check your internet connection.': '无法访问 Open Library（{n}）— 请检查网络连接。',
+    'Imported: {n}': '导入成功：{n}',
+
+    /* ---- admin · readers ---- */
+    'FR-04 reader list (admin) and FR-14 overdue scan trigger.': 'FR-04 读者列表（管理员）与 FR-14 逾期扫描触发。',
+    'Run overdue scan': '执行逾期扫描',
+    'Reader': '读者',
+    'Role': '角色',
+    'Overdue scan result': '逾期扫描结果',
+    'Marked': '已将',
+    'loan(s) BORROWED → OVERDUE.': '条借阅记录由 BORROWED 标记为 OVERDUE。',
+    'scannedAt:': '扫描时间：',
+    'No scan run yet. The scheduler also runs automatically every 60 s.': '尚未执行扫描。调度器也会每 60 秒自动执行。',
+    'Loan-limit (Nacos config)': '借阅上限（Nacos 配置）',
+    'Hot-refreshable in the Governance Lab.': '可在治理实验室热更新。',
+    'Scan complete': '扫描完成',
+
+    /* ---- governance ---- */
+    'FR-15 — repeatable entry points for every course capability: discovery, load balancing, gateway auth, flow control, circuit breaking, cache, config hot refresh.':
+      'FR-15 — 课程各项能力的可重复演示入口：服务发现、负载均衡、网关认证、流控、熔断、缓存、配置热更新。',
+    'Clear log': '清空日志',
+    'Nacos Console · :8848': 'Nacos 控制台 · :8848',
+    'service list': '服务列表',
+    'Service': '服务',
+    'Instance': '实例',
+    'State': '状态',
+    '5 instances across 4 services, including the 2nd reader instance for the LB demo.':
+      '4 个服务共 5 个实例，含用于负载均衡演示的第 2 个读者服务实例。',
+    'Sentinel Dashboard · :8858': 'Sentinel 控制台 · :8858',
+    'live resources': '实时资源',
+    'Resource': '资源',
+    'Rule': '规则',
+    'Pass': '通过',
+    'Block': '拒绝',
+    'no traffic yet': '暂无流量',
+    'Load balancing': '负载均衡',
+    'Two reader instances behind Spring Cloud LoadBalancer; responses alternate between 8071 and 8072.':
+      'Spring Cloud LoadBalancer 后挂两个读者服务实例；响应在 8071 与 8072 之间交替。',
+    'Call once': '调用一次',
+    'Burst ×10': '连发 ×10',
+    'Flow control': '流控',
+    'QPS rule = 2 on /order/lb/port. Burst-fire trips blockHandler → S0501 "request too frequent".':
+      '/order/lb/port 的 QPS 规则 = 2。连发触发 blockHandler → S0501「请求过于频繁」。',
+    'Burst-fire ×12': '突发 ×12',
+    'passed {a} · blocked {b}': '通过 {a} · 拒绝 {b}',
+    'Circuit breaking': '熔断',
+    'fail=1 forces downstream failure → fallback returns degraded OrderVO (S0502); fail=0 returns normal.':
+      'fail=1 强制下游失败 → fallback 返回降级 OrderVO（S0502）；fail=0 返回正常。',
+    'fail=0 (normal)': 'fail=0（正常）',
+    'fail=1 (degrade)': 'fail=1（降级）',
+    'last:': '最近：',
+    'S0502 degraded OrderVO': 'S0502 降级 OrderVO',
+    'normal aggregated': '正常聚合结果',
+    'Gateway auth': '网关认证',
+    'Any /api path without a token → 401; tampered token → 401; valid token → 200.':
+      '任何 /api 路径：无令牌 → 401；令牌被篡改 → 401；有效令牌 → 200。',
+    'No token': '无令牌',
+    'Tampered': '篡改',
+    'Valid': '有效',
+    'Caching': '缓存',
+    'Open book #1 detail twice — second read served from Redis (HIT, TTL countdown).':
+      '连续打开 1 号图书详情两次 —— 第二次由 Redis 提供（HIT，TTL 倒计时）。',
+    'Read detail #1': '读取详情 #1',
+    'Evict': '清除',
+    'state:': '状态：',
+    'cache evicted': '缓存已清除',
+    'Redis stats — set:{a} hit:{b} miss:{c}': 'Redis 统计 — 写入:{a} 命中:{b} 未命中:{c}',
+    'Config hot refresh': '配置热更新',
+    'Edit': '编辑',
+    '— BR-1 threshold changes with no restart.': '— BR-1 阈值即时变更，无需重启。',
+    'Push to Nacos': '推送到 Nacos',
+    'current:': '当前值：',
+    'Try: set to 2, then borrow a 3rd book in the catalogue → rejected "(2/2)".': '试试：设为 2，然后在图书目录借第 3 本 → 将被拒绝「(2/2)」。',
+    'Nacos Config pushed': 'Nacos 配置已推送',
+    'loan.limit.max-active = {n} (hot, no restart)': 'loan.limit.max-active = {n}（热更新，无需重启）',
+    'Request-pipeline trace': '请求链路追踪',
+    'gateway → service → feign → cache → sentinel (live)': '网关 → 服务 → feign → 缓存 → sentinel（实时）',
+    'No traffic yet — trigger a demo above or use the app.': '暂无流量 — 点击上方演示或正常使用应用。',
+    '401 — no token': '401 — 无令牌',
+    '401 — tampered signature': '401 — 签名被篡改',
+    '200 — token valid': '200 — 令牌有效',
+    '401 unauthorized': '401 未授权',
+    '401 tampered': '401 已篡改',
+    '200 ok': '200 正常',
+
+    /* ---- api / session ---- */
+    'Session expired — please sign in again': '会话已过期 — 请重新登录',
+    'Unauthorized: {n}': '未授权：{n}',
+    'No route for {n}': '没有匹配 {n} 的路由',
+
+    /* ---- chatbot (Libby) ---- */
+    'Ask Libby': '问问 Libby',
+    'Libby · AI Assistant': 'Libby · AI 助手',
+    "Hi! I'm Libby, the Library-Cloud assistant 🤖\nAsk me anything about this system — the borrow flow, the business rules (BR-1…BR-8), the governance stack (Nacos, Sentinel, Redis), or the demo accounts.":
+      '你好！我是 Library-Cloud 助手 Libby 🤖\n关于本系统的一切都可以问我 —— 借阅流程、业务规则（BR-1…BR-8）、治理组件（Nacos、Sentinel、Redis）、演示账号等。',
+    'How does the borrow flow work?': '借阅流程是怎样的？',
+    'What are the demo accounts?': '演示账号有哪些？',
+    'Explain the governance features': '讲解一下治理功能',
+    'What does error B0301 mean?': '错误 B0301 是什么意思？',
+    'Ask about the borrow flow, rules, demo accounts…': '问问借阅流程、业务规则、演示账号…',
+    'OpenRouter rejected the API key ({n}). The key is missing, revoked or invalid.\nFix: paste a valid key into LC_AI.OPENROUTER_API_KEY at the top of frontend/js/views/chatbot.js, then clear this chat.':
+      'OpenRouter 拒绝了 API 密钥（{n}）。密钥缺失、被吊销或无效。\n修复：把有效密钥粘贴到 frontend/js/views/chatbot.js 顶部 LC_AI.OPENROUTER_API_KEY，然后清空对话。',
+    'Rate limit reached on the free model ({n}). Wait a moment and try again, or switch LC_AI.OPENROUTER_MODEL to another free model in frontend/js/views/chatbot.js.':
+      '免费模型已达速率上限（{n}）。请稍候重试，或在 frontend/js/views/chatbot.js 中把 LC_AI.OPENROUTER_MODEL 换成其他免费模型。',
+    'This model requires credits ({n}). Switch LC_AI.OPENROUTER_MODEL to a ":free" model in frontend/js/views/chatbot.js.':
+      '该模型需要积分（{n}）。请在 frontend/js/views/chatbot.js 中把 LC_AI.OPENROUTER_MODEL 换成 ":free" 模型。',
+    'OpenRouter returned {a}{b}. Check the model id and key in frontend/js/views/chatbot.js.':
+      'OpenRouter 返回 {a}{b}。请检查 frontend/js/views/chatbot.js 中的模型 ID 与密钥。',
+    'Could not reach OpenRouter ({n}).\nCheck your internet connection, or serve the app over http:// instead of file:// if your browser blocks the request.':
+      '无法连接 OpenRouter（{n}）。\n请检查网络连接；若浏览器拦截了请求，请改用 http:// 方式打开而非 file://。',
+    'The request took too long and was cancelled (60 s timeout). Try again in a moment.':
+      '请求耗时过长已被取消（60 秒超时）。请稍后重试。',
+    '(the model returned an empty reply — try again)': '（模型返回了空回复 — 请重试）',
+    'Clear conversation': '清空对话'
+  };
+
+</script> <!-- front-end SPA · bilingual EN/中文 UI -->
+  <script>
+/* =====================================================================
+ * Library-Cloud — backend/js/common.js
+ * library-common — shared module
+ * Result envelope {code,message,data} · BizException · error codes · shared utils
+ * Extracted verbatim from the original single-file build (library-cloud.html).
+ * Runtime model: gateway :7000 -> service-loan :8091 -> service-reader :8071/:8072
+ *                                              \--> service-book  :8081
+ *         platform: Nacos :8848 · Redis :6379 · Sentinel :8858 · JWT HS256
+ * ===================================================================== */
+
+  /* ---------- shared utils ---------- */
+  const nowSec = () => Math.floor(Date.now()/1000);
+  const uid = (()=>{let i=1000;return()=>++i;})();
+  const sleep = (ms)=>new Promise(r=>setTimeout(r,ms));
+  const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+  function b64url(input){ // input: string or ArrayBuffer
+    let bytes;
+    if(typeof input==='string'){bytes=new TextEncoder().encode(input);}
+    else{bytes=new Uint8Array(input);}
+    let s='';for(const b of bytes)s+=String.fromCharCode(b);
+    return btoa(s).replace(/=+$/,'').replace(/\+/g,'-').replace(/\//g,'_');
+  }
+  function b64urlDecode(str){
+    str=str.replace(/-/g,'+').replace(/_/g,'/');
+    while(str.length%4)str+='=';
+    const bin=atob(str),bytes=new Uint8Array(bin.length);
+    for(let i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
+    return new TextDecoder().decode(bytes);
+  }
+  const fmtDate=(ts)=>{if(!ts)return'—';const d=new Date(ts*1000);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');};
+  const daysBetween=(a,b)=>Math.floor((b-a)/86400);
+
+  /* ---------- Result envelope + BizException + error codes (library-common) ---------- */
+  const CODES = {
+    OK:0, A0401:'A0401', A0403:'A0403', B0101:'B0101', B0102:'B0102', B0201:'B0201',
+    B0202:'B0202', B0301:'B0301', B0302:'B0302', B0401:'B0401', B0402:'B0402',
+    S0501:'S0501', S0502:'S0502', E0500:'E0500'
+  };
+  const CODE_MSG = {
+    A0401:'Unauthorized — missing, expired or tampered token',
+    A0403:'Administrator role required',
+    B0101:'Reader not found',
+    B0102:'Account blocked',
+    B0201:'Book not found',
+    B0202:'Out of stock',
+    B0301:'Borrow limit reached',
+    B0302:'You already hold this book',
+    B0401:'Overdue loans cannot be renewed',
+    B0402:'Loan already returned',
+    S0501:'Request too frequent (flow control)',
+    S0502:'Degraded response (fallback)',
+    E0500:'Internal error'
+  };
+  function Result(data=null, message='success', code=CODES.OK){return {code,message,data};}
+  class BizException extends Error{
+    constructor(code, message){super(message||CODE_MSG[code]||'business error');this.code=code;this.biz=true;}
+  }
+
+</script> <!-- backend runtime -->
+  <script>
+/* =====================================================================
+ * Library-Cloud — backend/js/crypto.js
+ * JWT (jjwt-compatible HS256, 2h expiry)
+ * Pure-JS SHA-256 + HMAC-SHA-256 (no Web Crypto -> works on file://); validated against NIST vectors
+ * Extracted verbatim from the original single-file build (library-cloud.html).
+ * Runtime model: gateway :7000 -> service-loan :8091 -> service-reader :8071/:8072
+ *                                              \--> service-book  :8081
+ *         platform: Nacos :8848 · Redis :6379 · Sentinel :8858 · JWT HS256
+ * ===================================================================== */
+
+  /* ---------- pure-JS SHA-256 + HMAC-SHA256 (no Web Crypto -> works on file://) ---------- */
+  const SHA_K=new Uint32Array([
+    0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,
+    0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,
+    0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,
+    0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,
+    0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,
+    0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,
+    0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,
+    0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2
+  ]);
+  const rotr=(x,n)=>((x>>>n)|(x<<(32-n)))>>>0;
+  const strBytes=(s)=>new TextEncoder().encode(s);
+  function sha256(msg){
+    const bytes=typeof msg==='string'?strBytes(msg):msg;
+    const l=bytes.length, bitLen=l*8;
+    const padLen=((l+9+63)>>6)<<6;
+    const m=new Uint8Array(padLen); m.set(bytes); m[l]=0x80;
+    const dv=new DataView(m.buffer);
+    dv.setUint32(padLen-4, bitLen>>>0);
+    dv.setUint32(padLen-8, Math.floor(bitLen/0x100000000));
+    const H=new Uint32Array([0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19]);
+    const W=new Uint32Array(64);
+    for(let off=0;off<padLen;off+=64){
+      for(let i=0;i<16;i++) W[i]=dv.getUint32(off+i*4);
+      for(let i=16;i<64;i++){const s0=rotr(W[i-15],7)^rotr(W[i-15],18)^(W[i-15]>>>3);const s1=rotr(W[i-2],17)^rotr(W[i-2],19)^(W[i-2]>>>10);W[i]=(W[i-16]+s0+W[i-7]+s1)>>>0;}
+      let a=H[0],b=H[1],c=H[2],d=H[3],e=H[4],f=H[5],g=H[6],h=H[7];
+      for(let i=0;i<64;i++){const S1=rotr(e,6)^rotr(e,11)^rotr(e,25);const ch=(e&f)^(~e&g);const t1=(h+S1+ch+SHA_K[i]+W[i])>>>0;const S0=rotr(a,2)^rotr(a,13)^rotr(a,22);const maj=(a&b)^(a&c)^(b&c);const t2=(S0+maj)>>>0;h=g;g=f;f=e;e=(d+t1)>>>0;d=c;c=b;b=a;a=(t1+t2)>>>0;}
+      H[0]=(H[0]+a)>>>0;H[1]=(H[1]+b)>>>0;H[2]=(H[2]+c)>>>0;H[3]=(H[3]+d)>>>0;H[4]=(H[4]+e)>>>0;H[5]=(H[5]+f)>>>0;H[6]=(H[6]+g)>>>0;H[7]=(H[7]+h)>>>0;
+    }
+    const out=new Uint8Array(32); const odv=new DataView(out.buffer);
+    for(let i=0;i<8;i++) odv.setUint32(i*4,H[i]);
+    return out;
+  }
+  function hmacSha256(keyStr, dataStr){
+    let key=strBytes(keyStr); if(key.length>64) key=sha256(key);
+    const block=new Uint8Array(64); block.set(key);
+    const oPad=new Uint8Array(64), iPad=new Uint8Array(64);
+    for(let i=0;i<64;i++){ oPad[i]=block[i]^0x5c; iPad[i]=block[i]^0x36; }
+    const dataBytes=strBytes(dataStr);
+    const inner=new Uint8Array(64+dataBytes.length); inner.set(iPad); inner.set(dataBytes,64);
+    const innerHash=sha256(inner);
+    const outer=new Uint8Array(64+32); outer.set(oPad); outer.set(innerHash,64);
+    return sha256(outer);
+  }
+
+  /* ---------- JWT (jjwt-compatible HS256, 2h expiry) ---------- */
+  const JWT_SECRET='library-cloud-demo-secret-2025-walid-231091005';
+  const JWT_TTL=7200;
+  const JWT={
+    sign(payload){
+      const header={alg:'HS256',typ:'JWT'};
+      const body={...payload, iat:nowSec(), exp:nowSec()+JWT_TTL};
+      const seg=(o)=>b64url(JSON.stringify(o));
+      const data=seg(header)+'.'+seg(body);
+      const sig=hmacSha256(JWT_SECRET, data);
+      return data+'.'+b64url(sig);
+    },
+    verify(token){
+      if(!token||typeof token!=='string'||token.split('.').length!==3) return null;
+      const [h,p,s]=token.split('.'); const data=h+'.'+p;
+      try{
+        const sig=hmacSha256(JWT_SECRET, data);
+        if(b64url(sig)!==s) return null;            // signature mismatch -> tampered
+        const body=JSON.parse(b64urlDecode(p));
+        if(body.exp && body.exp<nowSec()) return null; // expired
+        return body;
+      }catch(e){ return null; }
+    }
+  };
+
+</script> <!-- backend runtime -->
+  <script>
+/* =====================================================================
+ * Library-Cloud — backend/js/infrastructure.js
+ * Platform services
+ * Request-pipeline logger · Nacos :8848 (discovery + config) · Redis :6379 (Spring Cache)
+Sentinel :8858 (flow control + circuit breaking) · Spring Cloud LoadBalancer (round-robin)
+ * Extracted verbatim from the original single-file build (library-cloud.html).
+ * Runtime model: gateway :7000 -> service-loan :8091 -> service-reader :8071/:8072
+ *                                              \--> service-book  :8081
+ *         platform: Nacos :8848 · Redis :6379 · Sentinel :8858 · JWT HS256
+ * ===================================================================== */
+
+  /* ---------- Request-pipeline logger (makes the distributed flow visible) ---------- */
+  const LogStore=reactive({lines:[],enabled:true,max:240});
+  const LogColors={GATEWAY:'t-gw',READER:'t-reader',BOOK:'t-book',LOAN:'t-loan',FEIGN:'t-feign',
+    CACHE:'t-cache',SENTINEL:'t-sentinel',NACOS:'t-nacos',REDIS:'t-redis',OK:'t-ok',ERR:'t-err'};
+  function log(tag, msg, level='ok'){
+    if(!LogStore.enabled) return;
+    const t=new Date().toLocaleTimeString('en-GB',{hour12:false})+'.'+String(Date.now()%1000).padStart(3,'0');
+    LogStore.lines.push({t,tag,msg,cls:LogColors[tag]||'',level});
+    while(LogStore.lines.length>LogStore.max) LogStore.lines.shift();
+  }
+  function clearLog(){LogStore.lines.length=0;}
+
+  /* ---------- Simulated Nacos : discovery + config (port 8848) ---------- */
+  const Nacos=reactive({
+    consoleOpen:false,
+    registry:[],   // {service, host, port, healthy, weight}
+    configs:{ 'loan.limit.max-active':5, 'loan.limit.loan-days':30, 'loan.limit.renew-days':15, 'loan.limit.max-renewals':2 },
+    configHistory:[],
+    register(svc, port){
+      if(this.registry.some(i=>i.service===svc&&i.port===port)) return;
+      this.registry.push({service:svc, host:'127.0.0.1', port, healthy:true, weight:1, registeredAt:nowSec()});
+      log('NACOS', `[register] ${svc} instance 127.0.0.1:${port} registered (UP)`);
+    },
+    instances(service){return this.registry.filter(i=>i.service===service&&i.healthy);},
+    getConfig(key){return this.configs[key];},
+    setConfig(key, val){
+      const old=this.configs[key]; this.configs[key]=val;
+      this.configHistory.unshift({key, old, val, at:nowSec()});
+      log('NACOS', `[config] ${key}: ${old} -> ${val}  (pushed to @RefreshScope subscribers)`);
+      // hot refresh: book + loan subscribe to loan.limit.*
+      for(const cb of NacosConfigSubscribers) cb(key, val);
+    }
+  });
+  const NacosConfigSubscribers=[]; // service-level @RefreshScope callbacks
+
+  /* ---------- Simulated Redis : Spring Cache store with TTL (port 6379) ---------- */
+  const Redis=reactive({
+    enabled:true, // 'simple' profile toggles this off -> in-memory caffeine fallback
+    store:new Map(), hits:0, misses:0,
+    cacheStats:reactive({sets:0,hits:0,misses:0}),
+    _key(ns,k){return ns+':'+k;},
+    set(ns, key, val, ttl=300){
+      if(!this.enabled) return false;
+      const k=this._key(ns,key);
+      this.store.set(k, {val, ttl, expireAt:nowSec()+ttl, born:nowSec()});
+      this.cacheStats.sets++;
+      log('REDIS', `[SET] ${k}  ttl=${ttl}s`);
+      return true;
+    },
+    get(ns, key){
+      const k=this._key(ns,key);
+      if(!this.enabled){ // caffeine fallback
+        const e=this.store.get(k); if(e){this.cacheStats.hits++;return e.val;}
+        this.cacheStats.misses++; return null;
+      }
+      const e=this.store.get(k);
+      if(!e){this.cacheStats.misses++; log('CACHE', `[MISS] ${k} -> DB lookup`); return null;}
+      const left=e.expireAt-nowSec();
+      if(left<=0){this.store.delete(k); this.cacheStats.misses++; log('CACHE', `[MISS] ${k} (expired) -> DB lookup`); return null;}
+      this.cacheStats.hits++;
+      log('CACHE', `[HIT]  ${k}  ttl-left=${left}s`);
+      return {val:e.val, ttlLeft:left, born:e.born, expireAt:e.expireAt};
+    },
+    evict(ns, key){const k=this._key(ns,key); const had=this.store.delete(k); if(had) log('REDIS', `[DEL] ${k}`); return had;},
+    ttl(ns, key){const k=this._key(ns,key); const e=this.store.get(k); return e?Math.max(0,e.expireAt-nowSec()):0;},
+    flush(){this.store.clear(); this.cacheStats.sets=0;this.cacheStats.hits=0;this.cacheStats.misses=0;}
+  });
+
+  /* ---------- Simulated Sentinel : dashboard (port 8858) + rules + live stats ---------- */
+  const Sentinel=reactive({
+    dashboardOpen:false,
+    rules:[
+      {resource:'borrowBook', type:'FLOW', threshold:8, statIntervalSec:1, behavior:'fast-fail', count:0},
+      {resource:'borrowBook', type:'CIRCUIT', strategy:'SLOW_RT', rtThreshold:1500, minReq:5, timeWindow:10, openSec:5, count:0},
+      {resource:'orderLbPort', type:'FLOW', threshold:2, statIntervalSec:1, behavior:'fast-fail', count:0},
+      {resource:'degradeDemo', type:'CIRCUIT', strategy:'EXCEPTION', minReq:2, threshold:0.5, timeWindow:10, openSec:6, count:0}
+    ],
+    resources:reactive({}), // {name:{pass,qps,block,success,rt,window}}
+    _stat(name){if(!this.resources[name]) this.resources[name]={pass:0,block:0,success:0,rt:0,win:[]}; return this.resources[name];},
+    entry(name){
+      const s=this._stat(name); s.pass++;
+      const flow=this.rules.find(r=>r.resource===name&&r.type==='FLOW');
+      if(flow){
+        const qps=s.win.filter(t=>t>Date.now()-1000).length+1;
+        s.win.push(Date.now());
+        if(qps>flow.threshold){ s.block++; flow.count++; log('SENTINEL', `[FLOW] ${name} QPS ${qps} > ${flow.threshold} -> block (S0501)`); return {blocked:true,rule:flow}; }
+      }
+      return {blocked:false};
+    },
+    exit(name, rt, ok=true){
+      const s=this._stat(name); s.rt=(s.rt+rt)/2;
+      if(ok)s.success++; else s.err=(s.err||0)+1;
+    },
+    isCircuitOpen(name){
+      const r=this.rules.find(x=>x.resource===name&&x.type==='CIRCUIT');
+      if(!r) return false;
+      if(r._openUntil && r._openUntil>Date.now()) return true;
+      if(r._openUntil && r._openUntil<=Date.now()){r._openUntil=null; log('SENTINEL', `[CIRCUIT] ${name} recovered (half-open -> closed)`);}
+      return false;
+    },
+    tripCircuit(name, reason){
+      const r=this.rules.find(x=>x.resource===name&&x.type==='CIRCUIT');
+      if(!r) return;
+      r._openUntil=Date.now()+r.openSec*1000;
+      r.count++;
+      log('SENTINEL', `[CIRCUIT] ${name} OPEN (${reason}) for ${r.openSec}s -> fallback`);
+    }
+  });
+
+  /* ---------- Per-service "H2 (MODE=MySQL)" databases + seed data ----------
+   * seed: 1 admin, 3 readers, 16 books across 6 categories (covers fetched live
+   * from the Open Library public covers API by ISBN), 2 pre-made loans
+   * (one healthy active, one past-due so the overdue scan is demonstrable).
+   */
+  const seedBooks=[
+    {id:1,title:'Clean Code',author:'Robert C. Martin',category:'Software',isbn:'9780132350884',total:3,available:3,shelf:'A-01'},
+    {id:2,title:'The Pragmatic Programmer',author:'Hunt & Thomas',category:'Software',isbn:'9780201616224',total:2,available:2,shelf:'A-02'},
+    {id:3,title:'Design Patterns',author:'Gamma, Helm, Johnson, Vlissides',category:'Software',isbn:'9780201633610',total:1,available:1,shelf:'A-03'},
+    {id:4,title:'Structure and Interpretation of Computer Programs',author:'Abelson & Sussman',category:'Programming',isbn:'9780262510875',total:2,available:2,shelf:'B-01'},
+    {id:5,title:'Introduction to Algorithms',author:'Cormen, Leiserson, Rivest, Stein',category:'Programming',isbn:'9780262033848',total:4,available:3,shelf:'B-02'},
+    {id:6,title:'The Mythical Man-Month',author:'Fred Brooks',category:'Management',isbn:'9780201835953',total:2,available:2,shelf:'C-01'},
+    {id:7,title:'Database System Concepts',author:'Silberschatz, Korth, Sudarshan',category:'Databases',isbn:'9780073523323',total:3,available:2,shelf:'D-01'},
+    {id:8,title:'Computer Networking: A Top-Down Approach',author:'Kurose & Ross',category:'Networks',isbn:'9780132856201',total:2,available:2,shelf:'E-01'},
+    {id:9,title:'Refactoring: Improving the Design of Existing Code',author:'Martin Fowler',category:'Software',isbn:'9780201485677',total:2,available:2,shelf:'A-04'},
+    {id:10,title:'The Clean Coder',author:'Robert C. Martin',category:'Software',isbn:'9780137081073',total:2,available:2,shelf:'A-05'},
+    {id:11,title:'Domain-Driven Design: Tackling Complexity in the Heart of Software',author:'Eric Evans',category:'Software',isbn:'9780321125217',total:2,available:1,shelf:'A-06'},
+    {id:12,title:'Effective Java',author:'Joshua Bloch',category:'Programming',isbn:'9780134685991',total:3,available:3,shelf:'B-03'},
+    {id:13,title:'JavaScript: The Good Parts',author:'Douglas Crockford',category:'Programming',isbn:'9780596517748',total:2,available:2,shelf:'B-04'},
+    {id:14,title:'Designing Data-Intensive Applications',author:'Martin Kleppmann',category:'Databases',isbn:'9781449373320',total:3,available:2,shelf:'D-02'},
+    {id:15,title:'The Phoenix Project',author:'Gene Kim, Kevin Behr, George Spafford',category:'Management',isbn:'9781942788295',total:2,available:2,shelf:'C-02'},
+    {id:16,title:'Cracking the Coding Interview',author:'Gayle Laakmann McDowell',category:'Programming',isbn:'9780984782857',total:2,available:2,shelf:'B-05'}
+  ];
+  const seedReaders=[
+    {id:1,username:'admin',password:'admin123',realName:'Library Administrator',role:'ADMIN',status:'ACTIVE',createdAt:nowSec()-86400*120},
+    {id:2,username:'reader1',password:'reader123',realName:'Alice Wang',role:'READER',status:'ACTIVE',createdAt:nowSec()-86400*60},
+    {id:3,username:'reader2',password:'reader123',realName:'Bob Chen',role:'READER',status:'ACTIVE',createdAt:nowSec()-86400*45},
+    {id:4,username:'reader3',password:'reader123',realName:'Carol Liu',role:'READER',status:'BLOCKED',createdAt:nowSec()-86400*30}
+  ];
+  // pre-made loans: loan1 healthy (reader2 -> book7), loan2 past-due (reader1 -> book5)
+  const seedLoans=[
+    {id:9001,readerId:3,bookId:7,borrowTime:nowSec()-86400*10,dueTime:nowSec()+86400*20,returnTime:null,renewCount:0,status:'BORROWED'},
+    {id:9002,readerId:2,bookId:5,borrowTime:nowSec()-86400*45,dueTime:nowSec()-86400*5,returnTime:null,renewCount:0,status:'BORROWED'}
+  ];
+
+  const DB={
+    reader:reactive(seedReaders.map(r=>({...r,passwordHash:'$2a$10$bcrypt$'+r.password}))), // BCrypt simulated
+    book:reactive(seedBooks.map(b=>({...b}))),
+    loan:reactive(seedLoans.map(l=>({...l})))
+  };
+
+  /* ---------- Spring Cloud LoadBalancer : round-robin per service ---------- */
+  const LB=reactive({ counters:{reader:0, book:0, loan:0}, trace:[] });
+  function lbChoose(service){
+    const inst=Nacos.instances(service);
+    if(inst.length===0) throw new BizException('E0500','no instance for '+service);
+    const i=LB.counters[service]=((LB.counters[service]||0)+1)%inst.length;
+    const chosen=inst[i];
+    LB.trace.push({service, port:chosen.port, at:Date.now()});
+    return chosen;
+  }
+
+</script> <!-- backend runtime -->
+  <script>
+/* =====================================================================
+ * Library-Cloud — backend/js/services.js
+ * Business microservices + Feign contracts
+ * OpenFeign clients (the only cross-service contract) · service-reader :8071/:8072 (provider)
+service-book :8081 (provider) · service-loan :8091 (consumer / orchestrator, Sentinel-protected)
+ * Extracted verbatim from the original single-file build (library-cloud.html).
+ * Runtime model: gateway :7000 -> service-loan :8091 -> service-reader :8071/:8072
+ *                                              \--> service-book  :8081
+ *         platform: Nacos :8848 · Redis :6379 · Sentinel :8858 · JWT HS256
+ * ===================================================================== */
+
+  /* ---------- Feign clients (the ONLY cross-service contract) ---------- */
+  // @FeignClient(name="service-reader")  -> routes through LoadBalancer
+  const ReaderClient={
+    async getById(id){
+      const inst=lbChoose('service-reader');
+      log('FEIGN', `ReaderClient.getById(${id})  [LB -> service-reader:${inst.port}]`);
+      await sleep(14); // network + processing
+      const r=DB.reader.find(x=>x.id===id);
+      if(!r) throw new BizException('B0101');
+      return {id:r.id,username:r.username,realName:r.realName,role:r.role,status:r.status};
+    },
+    async list(){const inst=lbChoose('service-reader');log('FEIGN',`ReaderClient.list() [LB -> service-reader:${inst.port}]`);await sleep(10);return DB.reader.map(r=>({id:r.id,username:r.username,realName:r.realName,role:r.role,status:r.status,createdAt:r.createdAt}));},
+    async servingPort(){const inst=lbChoose('service-reader');return {port:inst.port};}
+  };
+  // @FeignClient(name="service-book")
+  const BookClient={
+    async getById(id){
+      const inst=lbChoose('service-book');
+      log('FEIGN', `BookClient.getById(${id})  [LB -> service-book:${inst.port}]`);
+      await sleep(12);
+      const b=DB.book.find(x=>x.id===id);
+      if(!b) throw new BizException('B0201');
+      return {...b};
+    },
+    async deductStock(id){
+      const inst=lbChoose('service-book');
+      log('FEIGN', `BookClient.deductStock(${id})  [LB -> service-book:${inst.port}]  (conditional UPDATE WHERE available_copies>0)`);
+      await sleep(10);
+      const b=DB.book.find(x=>x.id===id); if(!b) throw new BizException('B0201');
+      if(b.available<=0) return {updated:0, available:0};
+      b.available--; return {updated:1, available:b.available};
+    },
+    async restoreStock(id){
+      const inst=lbChoose('service-book');
+      log('FEIGN', `BookClient.restoreStock(${id})  [LB -> service-book:${inst.port}]  (compensating UPDATE +1)`);
+      await sleep(10);
+      const b=DB.book.find(x=>x.id===id); if(!b) return {updated:0};
+      b.available=Math.min(b.total,b.available+1); return {updated:1, available:b.available};
+    },
+    async servingPort(){const inst=lbChoose('service-book');return {port:inst.port};}
+  };
+
+  /* ---------- service-reader (provider, instances :8071 + :8072) ---------- */
+  const ReaderService={
+    port:8072, // primary second instance for LB demo (registered below)
+    async login(username, password){
+      const inst=lbChoose('service-reader');
+      log('READER', `[${inst.port}] auth/login  username=${username}`);
+      await sleep(40);
+      const r=DB.reader.find(x=>x.username===username);
+      if(!r||r.password!==password) throw new BizException('A0401','Invalid username or password');
+      const token=await JWT.sign({sub:String(r.id), name:r.realName, role:r.role, uname:r.username});
+      log('READER', `[${inst.port}] JWT issued (HS256, exp 2h) for ${r.realName} [${r.role}]`);
+      return {token, profile:{id:r.id,username:r.username,realName:r.realName,role:r.role,status:r.status}};
+    },
+    async me(tokenPayload){
+      const inst=lbChoose('service-reader');
+      const rid=+tokenPayload.sub;
+      log('READER', `[${inst.port}] /reader/me  @Cacheable(reader:profile:${rid})`);
+      const cacheNs='reader:profile';
+      const cached=Redis.get(cacheNs, rid);
+      let profile;
+      if(cached){
+        await sleep(3);
+        profile=cached.val;
+      }else{
+        await sleep(18);
+        const r=DB.reader.find(x=>x.id===rid); if(!r) throw new BizException('B0101');
+        const active=DB.loan.filter(l=>l.readerId===rid&&(l.status==='BORROWED'||l.status==='OVERDUE')).length;
+        profile={id:r.id,username:r.username,realName:r.realName,role:r.role,status:r.status,activeLoans:active};
+        Redis.set(cacheNs, rid, profile, 300);
+      }
+      return profile;
+    },
+    async list(){
+      const inst=lbChoose('service-reader');
+      log('READER', `[${inst.port}] /reader/list  (admin)`);
+      await sleep(12);
+      return DB.reader.map(r=>({id:r.id,username:r.username,realName:r.realName,role:r.role,status:r.status,createdAt:r.createdAt}));
+    },
+    async lbPort(){const inst=lbChoose('service-reader'); log('READER', `[${inst.port}] /reader/lb/port`); return {port:inst.port, service:'service-reader'};}
+  };
+
+  /* ---------- service-book (provider, instance :8081) ---------- */
+  const BookService={
+    port:8081,
+    async list(keyword='', category='', page=1, size=10){
+      const inst=lbChoose('service-book');
+      log('BOOK', `[${inst.port}] /book/list  q="${keyword}" cat="${category}"`);
+      await sleep(20);
+      let rows=DB.book.map(b=>({...b}));
+      if(keyword){const k=keyword.toLowerCase();rows=rows.filter(b=>b.title.toLowerCase().includes(k)||b.author.toLowerCase().includes(k)||b.category.toLowerCase().includes(k)||b.isbn.includes(k));}
+      if(category)rows=rows.filter(b=>b.category===category);
+      const total=rows.length;
+      const start=(page-1)*size; const items=rows.slice(start,start+size);
+      return {items,total,page,size};
+    },
+    async detail(id){
+      const inst=lbChoose('service-book');
+      const cacheNs='book:detail';
+      const cached=Redis.get(cacheNs, id);
+      if(cached){ log('BOOK', `[${inst.port}] /book/${id}  served from Redis cache`); await sleep(4); return cached.val; }
+      log('BOOK', `[${inst.port}] /book/${id}  cache MISS -> DB`);
+      await sleep(22);
+      const b=DB.book.find(x=>x.id===id); if(!b) throw new BizException('B0201');
+      const out={...b}; Redis.set(cacheNs, id, out, 300); return out;
+    },
+    async save(book){
+      const inst=lbChoose('service-book');
+      log('BOOK', `[${inst.port}] /book save (admin)`);
+      await sleep(12);
+      if(book.id){
+        const b=DB.book.find(x=>x.id===book.id); if(!b) throw new BizException('B0201');
+        Object.assign(b, book); if(book.total!=null && b.available>book.total) b.available=book.total;
+        Redis.evict('book:detail', b.id);
+        return {...b};
+      }else{
+        const nb={...book, id:uid(), available:book.total||0};
+        DB.book.push(nb); return {...nb};
+      }
+    },
+    async loanLimit(){
+      const inst=lbChoose('service-book');
+      log('BOOK', `[${inst.port}] /book/config/loan-limit  (@RefreshScope from Nacos)`);
+      await sleep(6);
+      return {maxActive:Nacos.getConfig('loan.limit.max-active'), loanDays:Nacos.getConfig('loan.limit.loan-days'), renewDays:Nacos.getConfig('loan.limit.renew-days'), maxRenewals:Nacos.getConfig('loan.limit.max-renewals')};
+    },
+    async lbPort(){const inst=lbChoose('service-book'); log('BOOK', `[${inst.port}] /book/lb/port`); return {port:inst.port, service:'service-book'};},
+    /* public, guest-friendly aggregate for the home page (cross-service via Feign) */
+    async stats(){
+      const inst=lbChoose('service-book');
+      log('BOOK', `[${inst.port}] /book/stats  (public, guest-friendly)`);
+      await sleep(15);
+      const readers=await ReaderClient.list(); // Feign cross-service aggregation
+      const titles=DB.book.length;
+      const copies=DB.book.reduce((s,b)=>s+b.total,0);
+      const available=DB.book.reduce((s,b)=>s+b.available,0);
+      const active=DB.loan.filter(l=>l.status==='BORROWED'||l.status==='OVERDUE').length;
+      return {titles, copies, available, activeLoans:active, readers:readers.length, servicesUp:Nacos.registry.filter(i=>i.healthy).length};
+    }
+  };
+
+  /* ---------- service-loan (consumer / orchestrator, instance :8091) ---------- */
+  const LoanService={
+    port:8091,
+    // @SentinelResource(value="borrowBook", blockHandler, fallback)
+    async borrow(tokenPayload, bookId){
+      const readerId=+tokenPayload.sub;
+      const t0=Date.now();
+      // step 4: Sentinel entry
+      const gate=Sentinel.entry('borrowBook');
+      if(gate.blocked){ Sentinel.exit('borrowBook',Date.now()-t0,false); throw new BizException('S0501'); }
+      if(Sentinel.isCircuitOpen('borrowBook')){ log('SENTINEL','[CIRCUIT] borrowBook OPEN -> fallback OrderVO'); return this._borrowFallback(readerId, bookId); }
+      log('LOAN', `[${this.port}] POST /order/borrow/${bookId}  reader=${readerId}  @SentinelResource("borrowBook")`);
+
+      try{
+        // step 5: Feign -> reader (existence + ACTIVE, BR-7)
+        const reader=await ReaderClient.getById(readerId);
+        if(reader.status!=='ACTIVE') throw new BizException('B0102'); // "Account blocked"
+
+        // step 6: Feign -> book (existence + borrowable)
+        const book=await BookClient.getById(bookId);
+
+        // step 7: local business rules BR-1, BR-2
+        const limit=Nacos.getConfig('loan.limit.max-active');
+        const active=DB.loan.filter(l=>l.readerId===readerId&&(l.status==='BORROWED'||l.status==='OVERDUE')).length;
+        if(active>=limit){ log('LOAN',`[${this.port}] rule BR-1 fail: ${active}/${limit}`); throw new BizException('B0301',`Borrow limit reached (${active}/${limit})`); }
+        const dup=DB.loan.some(l=>l.readerId===readerId&&l.bookId===bookId&&(l.status==='BORROWED'||l.status==='OVERDUE'));
+        if(dup){ log('LOAN',`[${this.port}] rule BR-2 fail: already hold book ${bookId}`); throw new BizException('B0302'); }
+
+        // step 8: Feign -> conditional atomic stock deduction (BR-3)
+        const ded=await BookClient.deductStock(bookId);
+        if(ded.updated===0) throw new BizException('B0202');
+
+        // step 9: insert loan row (state -> BORROWED), BR-4 due date
+        const loanDays=Nacos.getConfig('loan.limit.loan-days');
+        const loan={id:uid(), readerId, bookId, borrowTime:nowSec(), dueTime:nowSec()+loanDays*86400, returnTime:null, renewCount:0, status:'BORROWED'};
+        let inserted=true;
+        try{ /* simulated insert (could fail if compensationMode) */ if(this._forceInsertFail){ inserted=false; throw new Error('insert failed'); } DB.loan.push(loan); log('LOAN',`[${this.port}] INSERT loan#${loan.id} status=BORROWED due=${fmtDate(loan.dueTime)}`); }
+        catch(e){ inserted=false; }
+        if(!inserted){
+          // compensation: restore stock (best-effort)
+          log('LOAN',`[${this.port}] insert FAILED -> compensate BookClient.restoreStock`);
+          await BookClient.restoreStock(bookId);
+          throw new BizException('E0500','Loan persistence failed; stock compensated');
+        }
+        Redis.evict('reader:profile', readerId);
+
+        // step 10: aggregated OrderVO
+        Sentinel.exit('borrowBook', Date.now()-t0, true);
+        return this._orderVO(loan, reader, book);
+      }catch(e){
+        Sentinel.exit('borrowBook', Date.now()-t0, false);
+        if(e.code && /B0/.test(e.code)){ /* business */ }
+        throw e;
+      }
+    },
+    _forceInsertFail:false,
+    _borrowFallback(readerId, bookId){ return {degraded:true, code:CODES.S0502, readerId, bookId, message:'Circuit open: returning degraded OrderVO'}; },
+
+    async returnLoan(tokenPayload, loanId){
+      const inst=lbChoose('service-loan'); log('LOAN',`[${inst.port}] POST /order/return/${loanId}`);
+      await sleep(12);
+      const loan=DB.loan.find(l=>l.id===loanId); if(!loan) throw new BizException('E0500','loan not found');
+      if(loan.status==='RETURNED') throw new BizException('B0402');
+      const callerId=+tokenPayload.sub, isAdmin=tokenPayload.role==='ADMIN';
+      if(loan.readerId!==callerId && !isAdmin) throw new BizException('A0403','You can only return your own loans');
+      // restore stock
+      await BookClient.restoreStock(loan.bookId);
+      loan.status='RETURNED'; loan.returnTime=nowSec();
+      const daysLate=Math.max(0, daysBetween(loan.dueTime, loan.returnTime));
+      Redis.evict('reader:profile', loan.readerId);
+      log('LOAN',`[${inst.port}] loan#${loan.id} -> RETURNED  daysLate=${daysLate}`);
+      const reader=await ReaderClient.getById(loan.readerId), book=await BookClient.getById(loan.bookId);
+      return {...this._orderVO(loan, reader, book), daysLate};
+    },
+    async renew(tokenPayload, loanId){
+      const inst=lbChoose('service-loan'); log('LOAN',`[${inst.port}] POST /order/renew/${loanId}`);
+      await sleep(12);
+      const loan=DB.loan.find(l=>l.id===loanId); if(!loan) throw new BizException('E0500','loan not found');
+      if(loan.status!=='BORROWED') throw new BizException('B0401'); // overdue cannot renew (BR-5)
+      const maxRenewals=Nacos.getConfig('loan.limit.max-renewals');
+      if(loan.renewCount>=maxRenewals) throw new BizException('B0401','Renewal limit reached');
+      const renewDays=Nacos.getConfig('loan.limit.renew-days');
+      loan.renewCount++; loan.dueTime+=renewDays*86400;
+      log('LOAN',`[${inst.port}] loan#${loan.id} renewed (+${renewDays}d) count=${loan.renewCount}/${maxRenewals}`);
+      Redis.evict('reader:profile', loan.readerId);
+      const reader=await ReaderClient.getById(loan.readerId), book=await BookClient.getById(loan.bookId);
+      return this._orderVO(loan, reader, book);
+    },
+    async my(tokenPayload){
+      const inst=lbChoose('service-loan'); const readerId=+tokenPayload.sub;
+      log('LOAN',`[${inst.port}] GET /order/my  reader=${readerId}`);
+      await sleep(14);
+      const loans=DB.loan.filter(l=>l.readerId===readerId).sort((a,b)=>b.borrowTime-a.borrowTime);
+      return await Promise.all(loans.map(async l=>{
+        const reader=await ReaderClient.getById(l.readerId);
+        const book=await BookClient.getById(l.bookId);
+        return this._orderVO(l, reader, book);
+      }));
+    },
+    async detail(tokenPayload, loanId){
+      const inst=lbChoose('service-loan'); log('LOAN',`[${inst.port}] GET /order/${loanId}`);
+      await sleep(10);
+      const loan=DB.loan.find(l=>l.id===loanId); if(!loan) throw new BizException('E0500','loan not found');
+      const callerId=+tokenPayload.sub, isAdmin=tokenPayload.role==='ADMIN';
+      if(loan.readerId!==callerId && !isAdmin) throw new BizException('A0403');
+      const reader=await ReaderClient.getById(loan.readerId), book=await BookClient.getById(loan.bookId);
+      return this._orderVO(loan, reader, book);
+    },
+    async overdueScan(){
+      const inst=lbChoose('service-loan'); log('LOAN',`[${inst.port}] POST /order/overdue/scan  (scheduler @60s / manual)`);
+      await sleep(12);
+      let marked=0;
+      for(const l of DB.loan){
+        if(l.status==='BORROWED' && l.dueTime<nowSec()){ l.status='OVERDUE'; marked++; log('LOAN',`[${inst.port}] loan#${l.id} BORROWED -> OVERDUE (due ${fmtDate(l.dueTime)})`); }
+      }
+      return {marked, scannedAt:nowSec()};
+    },
+    async degradeDemo(fail){
+      const inst=lbChoose('service-loan');
+      log('LOAN',`[${inst.port}] GET /order/degrade/${fail}  @SentinelResource("degradeDemo")`);
+      const gate=Sentinel.entry('degradeDemo');
+      if(gate.blocked){ log('LOAN',`[${inst.port}] degrade blocked by Sentinel`); return Result({blocked:true}, CODE_MSG.S0501, CODES.S0501); }
+      if(fail===1||fail===true||fail==='1'){
+        // downstream reader call fails -> Sentinel trips the circuit -> fallback
+        log('FEIGN','ReaderClient.health() -> TIMEOUT (simulated downstream failure)');
+        await sleep(30);
+        Sentinel.tripCircuit('degradeDemo','exception ratio 100%');
+        log('LOAN',`[${inst.port}] fallback -> degraded OrderVO (S0502)`);
+        return Result({port:inst.port, ts:nowSec(), fallback:true}, 'Degraded response — downstream reader service failed (Sentinel fallback)', CODES.S0502);
+      }
+      const rp=await ReaderClient.servingPort();
+      log('LOAN',`[${inst.port}] normal aggregated response`);
+      return Result({port:inst.port, readerPort:rp.port, ts:nowSec()});
+    },
+    async lbPort(){
+      const inst=lbChoose('service-loan');
+      // @SentinelResource("orderLbPort", blockHandler) — flow-control QPS rule
+      const gate=Sentinel.entry('orderLbPort');
+      if(gate.blocked){ log('LOAN',`[${inst.port}] /order/lb/port -> blocked by Sentinel (S0501)`); throw new BizException('S0501'); }
+      const t0=Date.now();
+      try{
+        const rp=await ReaderClient.servingPort();
+        log('LOAN',`[${inst.port}] GET /order/lb/port  (also calls reader for cross-service LB demo)`);
+        await sleep(8);
+        Sentinel.exit('orderLbPort', Date.now()-t0, true);
+        return {loanPort:inst.port, readerPort:rp.port};
+      }catch(e){ Sentinel.exit('orderLbPort', Date.now()-t0, false); throw e; }
+    },
+    _orderVO(loan, reader, book){
+      return {
+        loanId:loan.id, readerId:loan.readerId, bookId:loan.bookId,
+        status:loan.status, borrowTime:loan.borrowTime, dueTime:loan.dueTime,
+        returnTime:loan.returnTime, renewCount:loan.renewCount,
+        reader:{id:reader.id, name:reader.realName, username:reader.username, role:reader.role, status:reader.status},
+        book:{id:book.id, title:book.title, author:book.author, category:book.category, isbn:book.isbn}
+      };
+    }
+  };
+
+</script> <!-- backend runtime -->
+  <script>
+/* =====================================================================
+ * Library-Cloud — backend/js/gateway.js
+ * API Gateway :7000 (Spring Cloud Gateway)
+ * Path-prefix routing · AuthGlobalFilter (global JWT) · CORS preflight · role check (BR-8)
+@RestController dispatch tables for the three business services
+ * Extracted verbatim from the original single-file build (library-cloud.html).
+ * Runtime model: gateway :7000 -> service-loan :8091 -> service-reader :8071/:8072
+ *                                              \--> service-book  :8081
+ *         platform: Nacos :8848 · Redis :6379 · Sentinel :8858 · JWT HS256
+ * ===================================================================== */
+
+  /* ---------- API Gateway : Spring Cloud Gateway (port 7000) ----------
+   * path-prefix routing + AuthGlobalFilter (global JWT) + CORS.
+   * Every /api/** requires a valid JWT EXCEPT the login route.
+   */
+  const GATEWAY_PORT=7000;
+  const GW_ROUTES=[
+    {prefix:'/api/reader',   service:'service-reader', strip:'/api/reader'},
+    {prefix:'/api/book',     service:'service-book',   strip:'/api/book'},
+    {prefix:'/api/loan',     service:'service-loan',   strip:'/api/loan'}
+  ];
+  const PUBLIC_PATHS=['/api/reader/auth/login'];
+  /* guest access: read-only catalogue browsing needs no token.
+   * FIX (A0401): previously every /api/book/** call 401'd for visitors —
+   * the whitelist only covered login, so guests saw an empty catalogue. */
+  const PUBLIC_GET_RE=[ /^\/api\/book\/api\/book\/list$/, /^\/api\/book\/api\/book\/stats$/, /^\/api\/book\/api\/book\/\d+$/ ];
+
+  let CURRENT_TOKEN=null; // stored JWT (Authorization header) — set at login
+
+  const Gateway={
+    async handle(method, path, body={}){
+      const t0=Date.now();
+      log('GATEWAY', `[${GATEWAY_PORT}] ${method} ${path}`);
+      const route=GW_ROUTES.find(r=>path.startsWith(r.prefix));
+      if(!route){ log('GATEWAY',`[404] no route for ${path}`); return {status:404, body:Result(null,'No route',CODES.E0500)}; }
+
+      // CORS preflight pass-through
+      if(method==='OPTIONS'){ log('GATEWAY','OPTIONS preflight -> pass through (CORS ok)'); return {status:204, body:null}; }
+
+      // global JWT filter
+      const isLoginPath=PUBLIC_PATHS.some(p=>path.startsWith(p));
+      const isPublic=isLoginPath || (method==='GET' && PUBLIC_GET_RE.some(rx=>rx.test(path)));
+      if(isPublic && !isLoginPath){
+        log('GATEWAY','public route — guest access allowed (no token required)');
+        requestCtx.payload=null;
+      }else if(isPublic){
+        requestCtx.payload=null;
+      }else{
+        if(!CURRENT_TOKEN){ log('GATEWAY','AuthGlobalFilter: no Authorization header -> 401 (missing)'); return {status:401, body:{...Result(null,CODE_MSG.A0401,CODES.A0401), reason:'missing'}}; }
+        const payload=await JWT.verify(CURRENT_TOKEN);
+        if(!payload){ log('GATEWAY','AuthGlobalFilter: token INVALID/TAMPERED -> 401 (rejected)'); return {status:401, body:{...Result(null,CODE_MSG.A0401,CODES.A0401), reason:'invalid'}}; }
+        log('GATEWAY',`AuthGlobalFilter: JWT ok -> ${payload.name} [${payload.role}]`);
+        // role check (BR-8): only the documented admin endpoints require ADMIN
+        const adminRequired =
+          path==='/api/reader/api/reader/list' ||
+          path==='/api/loan/api/order/overdue/scan' ||
+          ((method==='POST'||method==='PUT') && path==='/api/book/api/book');
+        if(adminRequired && payload.role!=='ADMIN'){
+          log('GATEWAY',`role check: ${payload.role} != ADMIN -> 403 (A0403)`);
+          return {status:200, body:Result(null,CODE_MSG.A0403,CODES.A0403)};
+        }
+        requestCtx.payload=payload;
+      }
+      requestCtx.route=route;
+
+      // dispatch to service
+      let res;
+      try{
+        const svc=SERVICES[route.service];
+        res=await svc.dispatch(method, path.slice(route.strip.length), body, requestCtx.payload);
+      }catch(e){
+        if(e && e.biz){ log('GATEWAY',`biz error ${e.code}: ${e.message}`); return {status:200, body:Result(null,e.message,e.code)}; }
+        log('GATEWAY','internal error: '+(e&&e.message||e)); return {status:200, body:Result(null,CODE_MSG.E0500,CODES.E0500)};
+      }
+      log('GATEWAY',`<- 200 Result code=${res.code}  (${Date.now()-t0}ms)`);
+      return {status:200, body:res};
+    }
+  };
+  const requestCtx={payload:null, route:null};
+
+  /* service dispatch tables (the @RestController mappings) */
+  const SERVICES={
+    'service-reader':{
+      async dispatch(method, path, body, auth){
+        // JwtInterceptor (defense in depth) — re-validates if not login
+        if(!path.startsWith('/auth/login')){ if(!auth) throw new BizException('A0401'); }
+        if(method==='POST'&&path==='/auth/login') return Result(await ReaderService.login(body.username, body.password));
+        if(method==='GET'&&path==='/api/reader/me') return Result(await ReaderService.me(auth));
+        if(method==='GET'&&path==='/api/reader/lb/port') return Result(await ReaderService.lbPort());
+        if(method==='GET'&&path==='/api/reader/list') return Result(await ReaderService.list());
+        throw new BizException('E0500','reader: no mapping '+method+' '+path);
+      }
+    },
+    'service-book':{
+      async dispatch(method, path, body, auth){
+        if(method==='GET'&&path==='/api/book/list') return Result(await BookService.list(body.keyword||'',body.category||'',+body.page||1,+body.size||10));
+        const m=path.match(/^\/api\/book\/(\d+)$/);
+        if(method==='GET'&&m) return Result(await BookService.detail(+m[1]));
+        if((method==='POST'||method==='PUT')&&path==='/api/book') return Result(await BookService.save(body));
+        if(method==='GET'&&path==='/api/book/config/loan-limit') return Result(await BookService.loanLimit());
+        if(method==='GET'&&path==='/api/book/stats') return Result(await BookService.stats());
+        if(method==='GET'&&path==='/api/book/lb/port') return Result(await BookService.lbPort());
+        throw new BizException('E0500','book: no mapping '+method+' '+path);
+      }
+    },
+    'service-loan':{
+      async dispatch(method, path, body, auth){
+        if(method==='POST'){const m=path.match(/^\/api\/order\/borrow\/(\d+)$/); if(m) return Result(await LoanService.borrow(auth,+m[1]));}
+        if(method==='POST'){const m=path.match(/^\/api\/order\/return\/(\d+)$/); if(m) return Result(await LoanService.returnLoan(auth,+m[1]));}
+        if(method==='POST'){const m=path.match(/^\/api\/order\/renew\/(\d+)$/); if(m) return Result(await LoanService.renew(auth,+m[1]));}
+        if(method==='GET'&&path==='/api/order/my') return Result(await LoanService.my(auth));
+        if(method==='GET'){const m=path.match(/^\/api\/order\/(\d+)$/); if(m) return Result(await LoanService.detail(auth,+m[1]));}
+        if(method==='GET'){const m=path.match(/^\/api\/order\/degrade\/(\d+)$/); if(m) return await LoanService.degradeDemo(+m[1]);}
+        if(method==='GET'&&path==='/api/order/lb/port') return Result(await LoanService.lbPort());
+        if(method==='POST'&&path==='/api/order/overdue/scan') return Result(await LoanService.overdueScan());
+        throw new BizException('E0500','loan: no mapping '+method+' '+path);
+      }
+    }
+  };
+
+</script> <!-- backend runtime -->
+  <script>
+/* =====================================================================
+ * Library-Cloud — backend/js/bootstrap.js
+ * Service bootstrap + scheduled jobs
+ * Registers all 5 instances in Nacos (incl. the 2nd reader instance for the LB demo)
+and starts the 60 s overdue scheduler (BR-6) of service-loan
+ * Extracted verbatim from the original single-file build (library-cloud.html).
+ * Runtime model: gateway :7000 -> service-loan :8091 -> service-reader :8071/:8072
+ *                                              \--> service-book  :8081
+ *         platform: Nacos :8848 · Redis :6379 · Sentinel :8858 · JWT HS256
+ * ===================================================================== */
+
+  /* ---------- bootstrap : register all instances in Nacos + @RefreshScope subs ---------- */
+  function bootstrapInfra(){
+    Nacos.register('service-reader', 8071);
+    Nacos.register('service-reader', 8072); // second instance for LB demo
+    Nacos.register('service-book',   8081);
+    Nacos.register('service-loan',   8091);
+    Nacos.register('api-gateway',    7000);
+    // @RefreshScope subscribers (config hot refresh)
+    NacosConfigSubscribers.push((key,val)=>{ /* services re-read on next call; nothing to mutate */ });
+  }
+
+  /* ---------- overdue scheduler (every 60s) + manual trigger ---------- */
+  let overdueTimer=null;
+  function startOverdueScheduler(){
+    if(overdueTimer) clearInterval(overdueTimer);
+    overdueTimer=setInterval(async()=>{ try{ await LoanService.overdueScan(); }catch(e){} }, 60000);
+  }
+  /* register instances BEFORE any view mounts — views fetch data in onMounted,
+   * and child mounted hooks fire before the root's (fixes E0500 toast at boot). */
+  bootstrapInfra();
+  startOverdueScheduler();
+
+</script> <!-- backend runtime -->
+  <script>
+/* =====================================================================
+ * Library-Cloud — frontend/js/helpers.js
+ * UI helpers
+ * Open Library covers (v-cover directive: preconnect, async decode, shimmer,
+4 s gradient fallback) · Open Library public search API (admin import)
+ * Extracted verbatim from the original single-file build (library-cloud.html).
+ * Runtime model: gateway :7000 -> service-loan :8091 -> service-reader :8071/:8072
+ *                                              \--> service-book  :8081
+ *         platform: Nacos :8848 · Redis :6379 · Sentinel :8858 · JWT HS256
+ * ===================================================================== */
+
+  /* ---------- Book covers : Open Library public covers API + gradient fallback ---------- */
+  function coverUrl(isbn, size){ size=size||'M'; return isbn?('https://covers.openlibrary.org/b/isbn/'+isbn+'-'+size+'.jpg'):''; }
+  const COVER_PALETTES=[['#6366f1','#8b5cf6'],['#0ea5e9','#22d3ee'],['#f59e0b','#f97316'],['#10b981','#34d399'],['#ec4899','#f43f5e'],['#8b5cf6','#d946ef'],['#3b82f6','#06b6d4']];
+  function titleHash(s){let h=0;for(const c of String(s||'x'))h=(h*31+c.charCodeAt(0))>>>0;return h;}
+  function coverPh(title){ const [c1,c2]=COVER_PALETTES[titleHash(title)%COVER_PALETTES.length]; return {background:'linear-gradient(135deg,'+c1+','+c2+')'}; }
+  function initialsOf(title){
+    const words=String(title||'B').split(/\s+/).filter(Boolean);
+    return words.slice(0,2).map(w=>w[0].toUpperCase()).join('');
+  }
+  const COVER_FALLBACK_MS=4000;
+  function _coverDone(el){ if(el._coverTo){ clearTimeout(el._coverTo); el._coverTo=null; } if(el._coverBox){ el._coverBox.classList.remove('lc-loading'); } }
+  function coverFail(e){ const el=e.target; _coverDone(el); el.style.display='none'; }  // broken/timeout -> gradient placeholder shows
+  function coverOk(e){  const el=e.target; _coverDone(el); el.classList.add('lc-loaded'); }   // arrived -> fade in over the gradient
+  /* v-cover: async decode + no-referrer + shimmer while loading + timed fallback to gradient.
+     Open Library's covers API is rate-limited and occasionally hangs instead of 404-ing, so a
+     bounded timeout guarantees the UI never sits on a blank cover forever. */
+  const vCover={
+    mounted(el){
+      el.decoding='async'; el.referrerPolicy='no-referrer';
+      if(!el.loading) el.loading='lazy';
+      const box=el.closest('.lc-cover');
+      if(box){ el._coverBox=box; box.classList.add('lc-loading'); }
+      if(el.complete && el.naturalWidth>0){ _coverDone(el); el.classList.add('lc-loaded'); return; } // already cached
+      el._coverTo=setTimeout(()=>{ _coverDone(el); el.style.display='none'; }, COVER_FALLBACK_MS);
+    },
+    unmounted(el){ if(el._coverTo){ clearTimeout(el._coverTo); el._coverTo=null; } }
+  };
+  /* Open Library public search API (CORS-enabled) — feeds the catalogue from a real book database */
+  async function openLibrarySearch(q, limit){
+    limit=limit||12;
+    const url='https://openlibrary.org/search.json?q='+encodeURIComponent(q)+'&limit='+(limit*2)+
+      '&fields=title,author_name,first_publish_year,isbn,cover_i,edition_count';
+    const res=await fetch(url);
+    if(!res.ok) throw new Error('Open Library HTTP '+res.status);
+    const data=await res.json();
+    const seen=new Set(); const out=[];
+    for(const d of (data.docs||[])){
+      const title=String(d.title||'').trim(); if(!title) continue;
+      const key=(title+'|'+((d.author_name&&d.author_name[0])||'')).toLowerCase();
+      if(seen.has(key)) continue; seen.add(key);
+      const isbns=(d.isbn||[]).filter(x=>x.length===13);
+      out.push({title, author:(d.author_name&&d.author_name[0])||'Unknown', year:d.first_publish_year||'',
+        isbn:isbns[0]||'', editions:d.edition_count||0});
+      if(out.length>=limit) break;
+    }
+    return out;
+  }
+
+</script> <!-- front-end SPA -->
+  <script>
+/* =====================================================================
+ * Library-Cloud — frontend/js/api.js
+ * axios-like HTTP client
+ * Every SPA call goes through the gateway (Gateway.handle) — JWT in the Authorization
+header; rejected tokens end the session cleanly (v1.1 401 handling)
+ * Extracted verbatim from the original single-file build (library-cloud.html).
+ * Runtime model: gateway :7000 -> service-loan :8091 -> service-reader :8071/:8072
+ *                                              \--> service-book  :8081
+ *         platform: Nacos :8848 · Redis :6379 · Sentinel :8858 · JWT HS256
+ * ===================================================================== */
+
+  /* ---------- axios-like client through the gateway ---------- */
+  const http={
+    async request(method, path, body, opts){
+      const {status, body:b}=await Gateway.handle(method, path, body||{});
+      if(status===401){
+        const silent=opts&&opts.silent401;
+        if(!silent && b.reason==='invalid' && Session.token){
+          // a token was presented but rejected -> genuinely expired/tampered: end the session cleanly
+          clearSession();
+          ElMsg.error(t('Session expired — please sign in again'));
+          go('login');
+        }else if(!silent){
+          ElMsg.error(t('Unauthorized: {n}', {n:(b&&b.message)||'token'}));
+        }
+        return {code:b.code, message:b.message, data:null, _401:true};
+      }
+      if(status===404){ ElMsg.error(t('No route for {n}', {n:path})); return {code:b.code, message:b.message, data:null}; }
+      return b; // Result envelope
+    },
+    get(path, params, opts){ return this.request('GET', path, params||{}, opts); },
+    post(path, body, opts){ return this.request('POST', path, body, opts); },
+    put(path, body, opts){ return this.request('PUT', path, body, opts); }
+  };
+
+</script> <!-- front-end SPA -->
+  <script>
+/* =====================================================================
+ * Library-Cloud — frontend/js/session.js
+ * Session store + hash router + toast helpers
+ * Session{token,profile} · role-based route guards (VISITOR/READER/ADMIN) · callResult
+ * Extracted verbatim from the original single-file build (library-cloud.html).
+ * Runtime model: gateway :7000 -> service-loan :8091 -> service-reader :8071/:8072
+ *                                              \--> service-book  :8081
+ *         platform: Nacos :8848 · Redis :6379 · Sentinel :8858 · JWT HS256
+ * ===================================================================== */
+
+  /* ---------- app session + router ---------- */
+  const Session=reactive({token:null, profile:null});
+  function setSession(token, profile){ Session.token=token; Session.profile=profile; CURRENT_TOKEN=token; }
+  function clearSession(){ Session.token=null; Session.profile=null; CURRENT_TOKEN=null; }
+  const isLoggedIn=computed(()=>!!Session.token);
+  const isAdmin=computed(()=>Session.profile&&Session.profile.role==='ADMIN');
+  const isReader=computed(()=>Session.profile&&Session.profile.role==='READER');
+
+  const ROUTES=[
+    {name:'home',          label:'Home',              icon:'HomeFilled',    roles:['VISITOR','READER','ADMIN']},
+    {name:'catalogue',     label:'Catalogue',         icon:'Reading',       roles:['VISITOR','READER','ADMIN']},
+    {name:'loans',         label:'My Loans',          icon:'Tickets',       roles:['READER','ADMIN']},
+    {name:'admin-books',   label:'Admin · Books',     icon:'Box',           roles:['ADMIN']},
+    {name:'admin-readers', label:'Admin · Readers',   icon:'User',          roles:['ADMIN']},
+    {name:'governance',    label:'Governance Lab',    icon:'Cpu',           roles:['ADMIN']},
+  ];
+  const router=reactive({current:'home'});
+  function go(name){ router.current=name; try{location.hash=name;}catch(e){} }
+  function syncHash(){ const h=(location.hash||'').replace(/^#\/?/,''); if(h==='login'||ROUTES.some(r=>r.name===h)) router.current=h; }
+  window.addEventListener('hashchange', syncHash);
+
+  /* helper: guard a view by role; redirect if not allowed */
+  function guardRole(){
+    if(router.current==='login') return 'login';       // login view always allowed
+    const cur=ROUTES.find(r=>r.name===router.current);
+    if(!cur) return 'home';
+    const role=Session.profile?Session.profile.role:'VISITOR';
+    if(!cur.roles.includes(role)){
+      if(role==='VISITOR') return 'login';
+      return 'home';
+    }
+    return router.current;
+  }
+
+  /* toast helpers mapped to Result codes */
+  async function callResult(promise, okMsg){
+    const res=await promise;
+    if(res.code===CODES.OK){ if(okMsg) ElMsg.success(okMsg); return res; }
+    const tone = res.code===CODES.A0401||res.code===CODES.A0403?'error': (res.code===CODES.S0501?'warning':'error');
+    ElMsg[tone]({message:`[${res.code}] ${tb(res.message, res.code)}`, duration:3200});
+    return res;
+  }
+
+  /* =========================== VIEWS =========================== */
+
+</script> <!-- front-end SPA -->
+  <script>
+/* =====================================================================
+ * Library-Cloud — frontend/js/views/login.js
+ * Login view
+ * Extracted verbatim from the original single-file build (library-cloud.html).
+ * ===================================================================== */
+
+  /* ---- Login ---- */
+  const LoginView={
+    template:`<div class="lc-card" style="max-width:440px;margin:40px auto">
+      <div style="text-align:center;margin-bottom:18px">
+        <div class="lc-logo" style="width:54px;height:54px;margin:0 auto 12px;font-size:26px">📚</div>
+        <h2 style="margin:0;font-size:21px">Library-Cloud</h2>
+        <p class="lc-muted" style="margin:6px 0 0;font-size:12.5px">{{ t('A distributed library lending system · Spring Cloud governance stack') }}</p>
+      </div>
+      <el-form :model="form" label-position="top" @submit.prevent="doLogin">
+        <el-form-item :label="t('Username')">
+          <el-input v-model="form.username" placeholder="admin / reader1 / reader2 / reader3" size="large" :prefix-icon="User"></el-input>
+        </el-form-item>
+        <el-form-item :label="t('Password')">
+          <el-input v-model="form.password" type="password" placeholder="admin123 / reader123" size="large" show-password :prefix-icon="Lock" @keyup.enter="doLogin"></el-input>
+        </el-form-item>
+        <el-button type="primary" size="large" style="width:100%" :loading="loading" @click="doLogin">{{ t('Sign in') }}</el-button>
+      </el-form>
+      <el-divider>{{ t('Quick demo accounts') }}</el-divider>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center">
+        <el-button v-for="a in accounts" :key="a.u" size="small" @click="quick(a)">{{a.u}}<span class="lc-muted" style="margin-left:4px">{{ a.tag==='(blocked)' ? t('(blocked)') : a.tag }}</span></el-button>
+      </div>
+      <p class="lc-muted" style="font-size:11.5px;margin-top:14px;text-align:center" v-html="t('JWT HS256 · 2h expiry · Authorization header only.<br/>Guests can browse the whole catalogue without an account — signing in unlocks borrowing.')"></p>
+    </div>`,
+    setup(){
+      const User=ElementPlusIconsVue.User, Lock=ElementPlusIconsVue.Lock;
+      const form=reactive({username:'', password:''});
+      const loading=ref(false);
+      const accounts=[{u:'admin',p:'admin123',tag:'(ADMIN)'},{u:'reader1',p:'reader123',tag:''},{u:'reader2',p:'reader123',tag:''},{u:'reader3',p:'reader123',tag:'(blocked)'}];
+      const quick=a=>{form.username=a.u;form.password=a.p;};
+      const doLogin=async()=>{
+        if(!form.username||!form.password){ElMsg.warning(t('Enter username and password'));return;}
+        loading.value=true;
+        const res=await callResult(http.post('/api/reader/auth/login',{username:form.username,password:form.password}));
+        loading.value=false;
+        if(res.code===CODES.OK){ setSession(res.data.token, res.data.profile); ElMsg.success(t('Welcome, {n}', {n:res.data.profile.realName})); go('home'); }
+      };
+      return {form,loading,accounts,quick,doLogin,User,Lock};
+    }
+  };
+
+</script> <!-- front-end SPA -->
+  <script>
+/* =====================================================================
+ * Library-Cloud — frontend/js/views/catalogue.js
+ * Catalogue view (guest-friendly)
+ * Extracted verbatim from the original single-file build (library-cloud.html).
+ * ===================================================================== */
+
+  /* ---- Catalogue (guest-friendly · covers from Open Library) ---- */
+  const CatalogueView={
+    template:`<div>
+      <div class="lc-page-title">
+        <div><h2>{{ t('Book Catalogue') }}</h2><div class="desc">{{ t('Search the shelf and borrow an available copy — the borrow flow crosses gateway → loan → reader → book (Feign). Guests browse freely.') }}</div></div>
+        <el-tag v-if="!isLoggedIn" type="warning" effect="light" round>{{ t('Browsing as guest · sign in to borrow') }}</el-tag>
+      </div>
+      <div class="lc-card">
+        <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+          <el-input v-model="q" :placeholder="t('Title / author / category / ISBN')" clearable style="max-width:300px" @keyup.enter="search" :prefix-icon="Search"></el-input>
+          <el-select v-model="cat" :placeholder="t('Category')" clearable style="width:170px" @change="search">
+            <el-option v-for="c in cats" :key="c" :label="c" :value="c"></el-option>
+          </el-select>
+          <el-button type="primary" @click="search" :icon="Search">{{ t('Search') }}</el-button>
+          <el-button @click="reset">{{ t('Reset') }}</el-button>
+          <span class="lc-muted" style="font-size:12px;margin-left:auto">{{ t('{n} title(s)', {n:data.total}) }}</span>
+        </div>
+        <el-alert v-if="!isLoggedIn" type="info" :closable="false" show-icon style="margin-top:12px"
+          :title="t('Browsing as a guest — no account needed')"
+          :description="t('Open any book for details, stock and its live Redis cache state. Sign in with a demo account to borrow.')"></el-alert>
+      </div>
+
+      <div v-if="loading" class="lc-grid" style="grid-template-columns:repeat(auto-fill,minmax(182px,1fr))">
+        <div class="lc-skel-card" v-for="i in 8" :key="'sk'+i">
+          <el-skeleton animated>
+            <template #template>
+              <el-skeleton-item variant="image" class="sq"></el-skeleton-item>
+              <el-skeleton-item variant="text" style="width:85%"></el-skeleton-item>
+              <el-skeleton-item variant="text" style="width:55%"></el-skeleton-item>
+            </template>
+          </el-skeleton>
+        </div>
+      </div>
+
+      <div v-else class="lc-grid" style="grid-template-columns:repeat(auto-fill,minmax(182px,1fr))">
+        <div class="lc-card lc-book-card" v-for="b in data.items" :key="b.id" style="margin-bottom:0;cursor:pointer;display:flex;flex-direction:column" @click="open(b)">
+          <div class="lc-cover" :style="coverPh(b.title)">
+            <div class="ph"><span class="big">{{initialsOf(b.title)}}</span><span class="sm">{{b.title}}</span></div>
+            <img v-if="b.isbn" v-cover :src="coverUrl(b.isbn)" loading="lazy" :alt="b.title" @error="coverFail" @load="coverOk">
+            <span class="stock" :class="{out:b.available<=0}">{{ b.available>0 ? t('{n} available', {n:b.available}) : t('out of stock') }}</span>
+          </div>
+          <div class="lc-book-title">{{b.title}}</div>
+          <div class="lc-book-author">{{b.author}}</div>
+          <div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap">
+            <el-tag size="small" effect="plain" round>{{b.category}}</el-tag>
+            <el-tag size="small" effect="plain" round class="mono">{{b.isbn}}</el-tag>
+          </div>
+          <div style="margin-top:auto;padding-top:12px;display:flex;gap:8px">
+            <el-button size="small" style="flex:1" @click.stop="open(b)">{{ t('Detail') }}</el-button>
+            <el-button size="small" type="primary" style="flex:1" :disabled="!isLoggedIn||b.available<=0" @click.stop="borrow(b)" :loading="borrowing===b.id">{{ t('Borrow') }}</el-button>
+          </div>
+        </div>
+      </div>
+      <div v-if="!loading&&data.items.length===0" class="lc-empty">{{ t('No books match your search.') }}</div>
+      <div v-if="!loading&&data.total>data.items.length" class="lc-empty" style="padding:8px">
+        <el-button text type="primary" @click="loadMore">{{ t('Load more ({n} more)', {n:data.total-data.items.length}) }}</el-button>
+      </div>
+
+      <el-dialog v-model="dlg" :title="detail?detail.title:''" width="700">
+        <div v-if="detail" style="display:flex;gap:20px;flex-wrap:wrap">
+          <div class="lc-cover" style="width:150px;flex:0 0 150px" :style="coverPh(detail.title)">
+            <div class="ph"><span class="big">{{initialsOf(detail.title)}}</span><span class="sm">{{detail.title}}</span></div>
+            <img v-if="detail.isbn" v-cover :src="coverUrl(detail.isbn,'L')" :alt="detail.title" @error="coverFail" @load="coverOk">
+          </div>
+          <div style="flex:1;min-width:230px">
+            <div class="kv" style="grid-template-columns:100px 1fr">
+              <span class="k">{{ t('Author') }}</span><span>{{detail.author}}</span>
+              <span class="k">{{ t('Category') }}</span><span>{{detail.category}}</span>
+              <span class="k">{{ t('ISBN') }}</span><span class="mono">{{detail.isbn}}</span>
+              <span class="k">{{ t('Shelf') }}</span><span>{{detail.shelf}}</span>
+              <span class="k">{{ t('Copies') }}</span><span><b>{{detail.available}}</b> / {{detail.total}} {{ t('available') }}</span>
+            </div>
+            <div style="margin-top:10px">
+              <a v-if="detail.isbn" class="lc-muted" style="font-size:11.5px" :href="'https://openlibrary.org/isbn/'+detail.isbn" target="_blank" rel="noopener">{{ t('View on Open Library ↗') }}</a>
+            </div>
+            <el-divider style="margin:12px 0"></el-divider>
+            <div style="font-size:12.5px"><strong>Spring Cache · Redis</strong>
+              <div style="margin-top:6px;display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+                <span class="lc-muted">{{ t('cache state:') }}</span>
+                <el-tag size="small" round :type="cacheState==='HIT'?'success':'warning'">{{cacheState}}</el-tag>
+                <span class="lc-muted">{{ t('TTL left:') }}</span>
+                <div class="ttlbar" style="flex:1;min-width:120px;max-width:220px"><i :style="{width:ttlPct+'%'}"></i></div>
+                <span class="mono" style="font-size:11px">{{ttlSec}}s</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <template #footer>
+          <el-button @click="dlg=false">{{ t('Close') }}</el-button>
+          <el-button type="primary" :disabled="!isLoggedIn||!detail||detail.available<=0" @click="borrow(detail)" :loading="borrowing===detail.id">{{ t('Borrow this book') }}</el-button>
+        </template>
+      </el-dialog>
+    </div>`,
+    setup(){
+      const Search=ElementPlusIconsVue.Search;
+      const q=ref(''), cat=ref('');
+      const cats=['Software','Programming','Management','Databases','Networks','General'];
+      const data=reactive({items:[],total:0,page:1,size:24});
+      const dlg=ref(false), detail=ref(null);
+      const cacheState=ref('MISS'), ttlSec=ref(0), ttlPct=ref(0);
+      const borrowing=ref(null);
+      const loading=ref(false);
+      let ttlTimer=null;
+
+      const reload=async(append)=>{
+        loading.value=!append;
+        const page=append?data.page+1:1;
+        const res=await callResult(http.get('/api/book/api/book/list',{keyword:q.value,category:cat.value,page:page,size:data.size}));
+        if(res.code===CODES.OK){
+          data.total=res.data.total;
+          data.items=append?data.items.concat(res.data.items):res.data.items;
+          data.page=page;
+        }
+        loading.value=false;
+      };
+      const search=()=>reload(false);
+      const loadMore=()=>reload(true);
+      const reset=()=>{q.value='';cat.value='';reload(false);};
+
+      const open=async(b)=>{
+        dlg.value=true; detail.value=null; cacheState.value='MISS'; ttlSec.value=0; ttlPct.value=0;
+        const res=await callResult(http.get('/api/book/api/book/'+b.id));
+        if(res.code===CODES.OK){
+          detail.value=res.data;
+          // detect cache hit from log tail
+          const last=LogStore.lines.filter(l=>l.tag==='BOOK').slice(-1)[0];
+          cacheState.value = (last&&/cache MISS/.test(last.msg))?'MISS':'HIT';
+          tickTtl();
+        }
+      };
+      const tickTtl=()=>{
+        if(ttlTimer)clearInterval(ttlTimer);
+        const upd=()=>{ if(!detail.value){return;} const tl=Redis.ttl('book:detail', detail.value.id); ttlSec.value=tl; ttlPct.value=tl?clamp(Math.round(tl/300*100),0,100):0; if(tl<=0){clearInterval(ttlTimer);} };
+        upd(); ttlTimer=setInterval(upd,1000);
+      };
+
+      const borrow=async(b)=>{
+        const res=await callResult(http.post('/api/loan/api/order/borrow/'+b.id), t('Borrowed: {n}', {n:b.title}));
+        if(res.code===CODES.OK){
+          borrowing.value=b.id;
+          setTimeout(()=>{borrowing.value=null; reload(false);}, 250);
+          // refresh my loans count + catalogue availability
+          if(Session.profile){ http.get('/api/reader/api/reader/me').then(r=>{ if(r.code===CODES.OK) Session.profile={...Session.profile, activeLoans:r.data.activeLoans}; }); }
+          dlg.value=false;
+        }
+      };
+      onMounted(reload);
+      return {q,cat,cats,data,search,reset,loadMore,loading,dlg,detail,open,borrow,borrowing,cacheState,ttlSec,ttlPct,isLoggedIn,Search,coverUrl,coverPh,initialsOf,coverFail,coverOk};
+    }
+  };
+
+</script> <!-- front-end SPA -->
+  <script>
+/* =====================================================================
+ * Library-Cloud — frontend/js/views/my-loans.js
+ * My Loans view (aggregated OrderVO)
+ * Extracted verbatim from the original single-file build (library-cloud.html).
+ * ===================================================================== */
+
+  /* ---- My Loans ---- */
+  const MyLoansView={
+    template:`<div>
+      <div class="lc-page-title">
+        <div><h2>{{ t('My Loans') }}</h2><div class="desc">{{ t('Aggregated OrderVO (loan + reader + book) returned by one request to the orchestrating loan service.') }}</div></div>
+        <el-button @click="reload" :icon="Refresh">{{ t('Refresh') }}</el-button>
+      </div>
+      <el-table :data="loans" v-loading="loading" :empty-text="t('You have no loans yet — borrow from the catalogue.')" style="width:100%">
+        <el-table-column :label="t('Book')" min-width="220">
+          <template #default="{row}">
+            <div style="display:flex;gap:10px;align-items:center">
+              <div class="lc-cover" style="width:34px;flex:0 0 34px;border-radius:6px" :style="coverPh(row.book.title)">
+                <div class="ph"><span class="big" style="font-size:11px">{{initialsOf(row.book.title)}}</span></div>
+                <img v-if="row.book.isbn" v-cover :src="coverUrl(row.book.isbn,'S')" :alt="row.book.title" @error="coverFail" @load="coverOk">
+              </div>
+              <div style="min-width:0"><strong>{{row.book.title}}</strong><div class="lc-muted" style="font-size:11.5px">{{row.book.author}}</div></div>
+            </div>
+          </template>
+        </el-table-column>
+        <el-table-column :label="t('Status')" width="120">
+          <template #default="{row}"><span class="st-pill" :class="'st-'+row.status">{{row.status}}</span></template>
+        </el-table-column>
+        <el-table-column :label="t('Borrowed')" width="150"><template #default="{row}"><span class="mono">{{fmt(row.borrowTime)}}</span></template></el-table-column>
+        <el-table-column :label="t('Due')" width="150"><template #default="{row}"><span class="mono">{{fmt(row.dueTime)}}</span><div v-if="row.status==='OVERDUE'" style="color:#c0392b;font-size:11px">{{ t('overdue by {n}d', {n:lateDays(row)}) }}</div></template></el-table-column>
+        <el-table-column :label="t('Renewed')" width="90" align="center"><template #default="{row}">{{row.renewCount}}/2</template></el-table-column>
+        <el-table-column :label="t('Actions')" width="190" align="right">
+          <template #default="{row}">
+            <el-button size="small" :disabled="row.status!=='BORROWED'" @click="renew(row)">{{ t('Renew') }}</el-button>
+            <el-button size="small" type="warning" :disabled="row.status==='RETURNED'" @click="ret(row)">{{ t('Return') }}</el-button>
+          </template>
+        </el-table-column>
+      </el-table>
+    </div>`,
+    setup(){
+      const Refresh=ElementPlusIconsVue.Refresh;
+      const loans=ref([]), loading=ref(false);
+      const fmt=fmtDate;
+      const lateDays=r=>Math.max(0,daysBetween(r.dueTime, nowSec()));
+      const reload=async()=>{ loading.value=true; const res=await callResult(http.get('/api/loan/api/order/my')); loading.value=false; if(res.code===CODES.OK) loans.value=res.data; };
+      const renew=async(r)=>{ const res=await callResult(http.post('/api/loan/api/order/renew/'+r.loanId), t('Renewed +15 days')); if(res.code===CODES.OK){reload(); http.get('/api/reader/api/reader/me').then(x=>{if(x.code===CODES.OK)Session.profile={...Session.profile,activeLoans:x.data.activeLoans};});} };
+      const ret=async(r)=>{ try{await ElMsgBox.confirm(t('Return "{n}"? Stock will be restored.', {n:r.book.title}), t('Confirm'), {type:'warning'});}catch(e){return;} const res=await callResult(http.post('/api/loan/api/order/return/'+r.loanId)); if(res.code===CODES.OK){ ElMsg.success(t('Returned · ')+(res.data.daysLate>0 ? t('{n} day(s) late', {n:res.data.daysLate}) : t('on time'))); reload(); http.get('/api/reader/api/reader/me').then(x=>{if(x.code===CODES.OK)Session.profile={...Session.profile,activeLoans:x.data.activeLoans};}); } };
+      onMounted(reload);
+      return {loans,loading,reload,renew,ret,fmt,lateDays,Refresh,coverUrl,coverPh,initialsOf,coverFail,coverOk};
+    }
+  };
+
+</script> <!-- front-end SPA -->
+  <script>
+/* =====================================================================
+ * Library-Cloud — frontend/js/views/admin-books.js
+ * Admin · Books view (CRUD + Open Library import)
+ * Extracted verbatim from the original single-file build (library-cloud.html).
+ * ===================================================================== */
+
+  /* ---- Admin · Books (CRUD + stock + Open Library import) ---- */
+  const AdminBooksView={
+    template:`<div>
+      <div class="lc-page-title">
+        <div><h2>{{ t('Admin · Books & Stock') }}</h2><div class="desc">{{ t('FR-07 — create/edit books and adjust total copies; available copies change accordingly. Feed the catalogue from Open Library.') }}</div></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <el-button :icon="Download" @click="olDlg=true">{{ t('Import from Open Library') }}</el-button>
+          <el-button type="primary" :icon="Plus" @click="add">{{ t('New book') }}</el-button>
+        </div>
+      </div>
+      <div class="lc-card">
+        <el-input v-model="q" :placeholder="t('Filter')" clearable style="max-width:240px;margin-bottom:10px" :prefix-icon="Search" @input="reload"></el-input>
+        <el-table :data="data.items" v-loading="loading" size="small" style="width:100%">
+          <el-table-column :label="t('Cover')" width="64">
+            <template #default="{row}">
+              <div class="lc-cover" style="width:36px;border-radius:6px" :style="coverPh(row.title)">
+                <div class="ph"><span class="big" style="font-size:11px">{{initialsOf(row.title)}}</span></div>
+                <img v-if="row.isbn" v-cover :src="coverUrl(row.isbn,'S')" :alt="row.title" @error="coverFail" @load="coverOk">
+              </div>
+            </template>
+          </el-table-column>
+          <el-table-column prop="id" label="ID" width="60"></el-table-column>
+          <el-table-column :label="t('Title')" min-width="180"><template #default="{row}"><strong>{{row.title}}</strong></template></el-table-column>
+          <el-table-column prop="author" :label="t('Author')" min-width="150"></el-table-column>
+          <el-table-column prop="category" :label="t('Category')" width="110"></el-table-column>
+          <el-table-column :label="t('Stock')" width="110" align="center"><template #default="{row}"><b>{{row.available}}</b>/{{row.total}}</template></el-table-column>
+          <el-table-column prop="isbn" label="ISBN" width="140" class-name="mono"></el-table-column>
+          <el-table-column label="" width="90" align="right"><template #default="{row}"><el-button size="small" text @click="edit(row)">{{ t('Edit') }}</el-button></template></el-table-column>
+        </el-table>
+      </div>
+      <el-dialog v-model="dlg" :title="form.id ? t('Edit book') : t('New book')" width="540">
+        <el-form :model="form" label-width="120px">
+          <el-form-item :label="t('Title')"><el-input v-model="form.title"></el-input></el-form-item>
+          <el-form-item :label="t('Author')"><el-input v-model="form.author"></el-input></el-form-item>
+          <el-form-item :label="t('Category')"><el-select v-model="form.category" style="width:100%"><el-option v-for="c in cats" :key="c" :label="c" :value="c"></el-option></el-select></el-form-item>
+          <el-form-item :label="t('ISBN')"><el-input v-model="form.isbn" class="mono"></el-input></el-form-item>
+          <el-form-item :label="t('Shelf')"><el-input v-model="form.shelf"></el-input></el-form-item>
+          <el-form-item :label="t('Total copies')"><el-input-number v-model="form.total" :min="0" :max="50"></el-input-number></el-form-item>
+          <el-form-item :label="t('Available')"><el-input-number v-model="form.available" :min="0" :max="form.total"></el-input-number></el-form-item>
+        </el-form>
+        <template #footer><el-button @click="dlg=false">{{ t('Cancel') }}</el-button><el-button type="primary" @click="save" :loading="saving">{{ t('Save') }}</el-button></template>
+      </el-dialog>
+
+      <el-dialog v-model="olDlg" :title="t('Import from Open Library')" width="680">
+        <p class="lc-muted" style="margin:0 0 12px;font-size:12.5px" v-html="t('Search the public <b>Open Library</b> database (openlibrary.org) and import any title straight into your catalogue through the gateway — imported books get a live cover automatically.')"></p>
+        <div style="display:flex;gap:8px">
+          <el-input v-model="olQ" :placeholder="olPlaceholder" clearable :prefix-icon="Search" @keyup.enter="olSearch"></el-input>
+          <el-button type="primary" :loading="olLoading" @click="olSearch">{{ t('Search') }}</el-button>
+        </div>
+        <el-alert v-if="olErr" :title="olErr" type="warning" :closable="false" style="margin-top:10px"></el-alert>
+        <div v-loading="olLoading" :element-loading-text="t('Querying openlibrary.org…')" style="min-height:140px;margin-top:6px;max-height:420px;overflow-y:auto">
+          <div v-for="r in olResults" :key="r.isbn+r.title" class="ol-row">
+            <div class="lc-cover" :style="coverPh(r.title)">
+              <div class="ph"><span class="big" style="font-size:13px">{{initialsOf(r.title)}}</span></div>
+              <img v-if="r.isbn" v-cover :src="coverUrl(r.isbn,'S')" :alt="r.title" @error="coverFail" @load="coverOk">
+            </div>
+            <div style="flex:1;min-width:0">
+              <div class="t">{{r.title}}</div>
+              <div class="m">{{r.author}}<span v-if="r.year"> · {{r.year}}</span><span v-if="r.editions"> · {{ t('{n} editions', {n:r.editions}) }}</span></div>
+              <div class="m mono">{{r.isbn||t('no ISBN — gradient cover')}}</div>
+            </div>
+            <el-button size="small" type="primary" plain :disabled="olImported.has(r.isbn+r.title)" @click="olImport(r)">{{ olImported.has(r.isbn+r.title) ? t('Imported ✓') : t('Import') }}</el-button>
+          </div>
+          <div v-if="!olLoading&&!olResults.length&&!olErr" class="lc-empty" style="padding:26px">{{ t('Results from Open Library appear here.') }}</div>
+        </div>
+        <template #footer><el-button @click="olDlg=false">{{ t('Done') }}</el-button></template>
+      </el-dialog>
+    </div>`,
+    setup(){
+      const Plus=ElementPlusIconsVue.Plus, Search=ElementPlusIconsVue.Search, Download=ElementPlusIconsVue.Download;
+      const q=ref(''), data=reactive({items:[],total:0}), loading=ref(false);
+      const cats=['Software','Programming','Management','Databases','Networks','General'];
+      const dlg=ref(false), saving=ref(false);
+      const blank=()=>({id:null,title:'',author:'',category:'Software',isbn:'',shelf:'',total:1,available:1});
+      const form=reactive(blank());
+      const olPlaceholder=computed(()=>t('e.g. clean code, toni morrison, 9780132350884'));
+      const reload=async()=>{ loading.value=true; const res=await http.get('/api/book/api/book/list',{keyword:q.value,page:1,size:50}); loading.value=false; if(res.code===CODES.OK)data.items=res.data.items; };
+      const add=()=>{Object.assign(form,blank());dlg.value=true;};
+      const edit=b=>{Object.assign(form,{...b});dlg.value=true;};
+      const save=async()=>{ saving.value=true; const res=await callResult(http.put('/api/book/api/book',form), t('Saved')); saving.value=false; if(res.code===CODES.OK){dlg.value=false;reload();} };
+
+      /* Open Library import */
+      const olDlg=ref(false), olQ=ref(''), olLoading=ref(false), olErr=ref('');
+      const olResults=ref([]);
+      const olImported=reactive(new Set());
+      const olSearch=async()=>{
+        if(!olQ.value.trim()){ElMsg.warning(t('Type a search query first'));return;}
+        olLoading.value=true; olErr.value=''; olResults.value=[];
+        try{
+          olResults.value=await openLibrarySearch(olQ.value.trim(),10);
+          if(!olResults.value.length) olErr.value=t('No results on Open Library for this query — try another wording.');
+        }catch(e){
+          olErr.value=t('Open Library unreachable ({n}) — check your internet connection.', {n:(e&&e.message||e)});
+        }
+        olLoading.value=false;
+      };
+      const olImport=async(b)=>{
+        const payload={title:b.title,author:b.author,category:'General',isbn:b.isbn,shelf:'WEB',total:1,available:1};
+        const res=await callResult(http.put('/api/book/api/book',payload), t('Imported: {n}', {n:b.title}));
+        if(res.code===CODES.OK){ olImported.add(b.isbn+b.title); reload(); }
+      };
+      onMounted(reload);
+      return {q,data,loading,reload,add,edit,save,form,dlg,saving,cats,Plus,Search,Download,olDlg,olQ,olLoading,olErr,olResults,olImported,olSearch,olImport,coverUrl,coverPh,initialsOf,coverFail,coverOk,olPlaceholder};
+    }
+  };
+
+</script> <!-- front-end SPA -->
+  <script>
+/* =====================================================================
+ * Library-Cloud — frontend/js/views/admin-readers.js
+ * Admin · Readers view (list + overdue scan)
+ * Extracted verbatim from the original single-file build (library-cloud.html).
+ * ===================================================================== */
+
+  /* ---- Admin · Readers (list + overdue scan) ---- */
+  const AdminReadersView={
+    template:`<div>
+      <div class="lc-page-title">
+        <div><h2>{{ t('Admin · Readers') }}</h2><div class="desc">{{ t('FR-04 reader list (admin) and FR-14 overdue scan trigger.') }}</div></div>
+        <el-button type="warning" :icon="AlarmClock" :loading="scanning" @click="scan">{{ t('Run overdue scan') }}</el-button>
+      </div>
+      <div class="lc-grid" style="grid-template-columns:2fr 1fr;gap:14px">
+        <div class="lc-card" style="margin-bottom:0">
+          <el-table :data="readers" v-loading="loading" size="small" style="width:100%">
+            <el-table-column prop="id" label="ID" width="60"></el-table-column>
+            <el-table-column :label="t('Reader')" min-width="160"><template #default="{row}"><strong>{{row.realName}}</strong><div class="lc-muted" style="font-size:11px">{{row.username}}</div></template></el-table-column>
+            <el-table-column :label="t('Role')" width="100"><template #default="{row}"><span class="role-badge" :class="'role-'+row.role.toLowerCase()">{{row.role}}</span></template></el-table-column>
+            <el-table-column :label="t('Status')" width="110"><template #default="{row}"><el-tag size="small" :type="row.status==='ACTIVE'?'success':'danger'">{{row.status}}</el-tag></template></el-table-column>
+            <el-table-column :label="t('Active loans')" width="120" align="center"><template #default="{row}">{{activeOf(row.id)}}</template></el-table-column>
+          </el-table>
+        </div>
+        <div class="lc-card" style="margin-bottom:0">
+          <div class="lc-card-title">{{ t('Overdue scan result') }}</div>
+          <div v-if="lastScan" style="font-size:13px">
+            <p>{{ t('Marked') }} <b style="color:#c0392b">{{lastScan.marked}}</b> {{ t('loan(s) BORROWED → OVERDUE.') }}</p>
+            <p class="lc-muted mono" style="font-size:11px">{{ t('scannedAt:') }} {{fmt(lastScan.scannedAt)}}</p>
+          </div>
+          <div v-else class="lc-muted" style="font-size:12.5px">{{ t('No scan run yet. The scheduler also runs automatically every 60 s.') }}</div>
+          <el-divider></el-divider>
+          <div class="lc-card-title" style="margin-bottom:6px">{{ t('Loan-limit (Nacos config)') }}</div>
+          <div style="font-size:12.5px;line-height:1.8">
+            <div>max-active: <b>{{limit.maxActive}}</b></div>
+            <div>loan-days: <b>{{limit.loanDays}}</b></div>
+            <div>renew-days: <b>{{limit.renewDays}}</b></div>
+            <div>max-renewals: <b>{{limit.maxRenewals}}</b></div>
+            <div class="lc-muted" style="font-size:11px;margin-top:4px">{{ t('Hot-refreshable in the Governance Lab.') }}</div>
+          </div>
+        </div>
+      </div>
+    </div>`,
+    setup(){
+      const AlarmClock=ElementPlusIconsVue.AlarmClock;
+      const readers=ref([]), loading=ref(false), scanning=ref(false);
+      const lastScan=ref(null);
+      const limit=reactive({maxActive:5,loanDays:30,renewDays:15,maxRenewals:2});
+      const fmt=fmtDate;
+      const activeOf=id=>DB.loan.filter(l=>l.readerId===id&&(l.status==='BORROWED'||l.status==='OVERDUE')).length;
+      const reload=async()=>{ loading.value=true; const res=await callResult(http.get('/api/reader/api/reader/list')); loading.value=false; if(res.code===CODES.OK)readers.value=res.data; const lc=await http.get('/api/book/api/book/config/loan-limit'); if(lc.code===CODES.OK)Object.assign(limit, lc.data); };
+      const scan=async()=>{ scanning.value=true; const res=await callResult(http.post('/api/loan/api/order/overdue/scan'), t('Scan complete')); scanning.value=false; if(res.code===CODES.OK){lastScan.value=res.data;} };
+      onMounted(reload);
+      return {readers,loading,reload,scan,scanning,lastScan,limit,activeOf,fmt,AlarmClock};
+    }
+  };
+
+</script> <!-- front-end SPA -->
+  <script>
+/* =====================================================================
+ * Library-Cloud — frontend/js/views/governance.js
+ * Governance Lab view (7 demos + Nacos + pipeline log)
+ * Extracted verbatim from the original single-file build (library-cloud.html).
+ * ===================================================================== */
+
+  /* ---- Governance Lab (all 7 demos + Nacos + Sentinel + pipeline log) ---- */
+  const GovernanceView={
+    template:`<div>
+      <div class="lc-page-title">
+        <div><h2>{{ t('Governance Lab') }}</h2><div class="desc">{{ t('FR-15 — repeatable entry points for every course capability: discovery, load balancing, gateway auth, flow control, circuit breaking, cache, config hot refresh.') }}</div></div>
+        <div style="display:flex;gap:8px">
+          <el-button @click="clearLog()" :icon="Delete">{{ t('Clear log') }}</el-button>
+          <el-switch v-model="LogStore.enabled" active-text="log" inline-prompt></el-switch>
+        </div>
+      </div>
+
+      <div class="lc-grid" style="grid-template-columns:1fr 1fr">
+        <!-- Nacos console -->
+        <div class="lc-card" style="margin-bottom:0">
+          <div class="lc-card-title"><span style="color:#56d364">●</span> {{ t('Nacos Console · :8848') }} <span class="lc-muted" style="font-size:11px;margin-left:auto">{{ t('service list') }}</span></div>
+          <table class="seed-table">
+            <thead><tr><th>{{ t('Service') }}</th><th>{{ t('Instance') }}</th><th>{{ t('State') }}</th></tr></thead>
+            <tbody>
+              <tr v-for="i in Nacos.registry" :key="i.service+i.port">
+                <td>{{i.service}}</td>
+                <td><span class="port-chip" :class="'port-'+i.port">127.0.0.1:{{i.port}}</span></td>
+                <td><span style="color:#3fb950;font-weight:600">UP</span></td>
+              </tr>
+            </tbody>
+          </table>
+          <p class="lc-muted" style="font-size:11px;margin:8px 0 0">{{ t('5 instances across 4 services, including the 2nd reader instance for the LB demo.') }}</p>
+        </div>
+
+        <!-- Sentinel dashboard -->
+        <div class="lc-card" style="margin-bottom:0">
+          <div class="lc-card-title"><span style="color:#f85149">●</span> {{ t('Sentinel Dashboard · :8858') }} <span class="lc-muted" style="font-size:11px;margin-left:auto">{{ t('live resources') }}</span></div>
+          <table class="seed-table">
+            <thead><tr><th>{{ t('Resource') }}</th><th>{{ t('Rule') }}</th><th>{{ t('Pass') }}</th><th>{{ t('Block') }}</th><th>RT</th></tr></thead>
+            <tbody>
+              <tr v-for="(s,name) in Sentinel.resources" :key="name">
+                <td class="mono">{{name}}</td>
+                <td>{{ruleOf(name)}}</td>
+                <td>{{s.pass}}</td>
+                <td style="color:#f85149">{{s.block}}</td>
+                <td>{{Math.round(s.rt)}}ms</td>
+              </tr>
+              <tr v-if="!Object.keys(Sentinel.resources).length"><td colspan="5" class="lc-muted" style="text-align:center">{{ t('no traffic yet') }}</td></tr>
+            </tbody>
+          </table>
+          <p class="lc-muted" style="font-size:11px;margin:8px 0 0">Rules: borrowBook FLOW 8 QPS + CIRCUIT; orderLbPort FLOW 2 QPS; degradeDemo CIRCUIT.</p>
+        </div>
+      </div>
+
+      <div class="lc-grid" style="grid-template-columns:repeat(auto-fit,minmax(300px,1fr));margin-top:14px">
+        <!-- LB demo -->
+        <div class="lc-card">
+          <div class="lc-card-title">{{ t('Load balancing') }} <span class="lc-chip" style="margin-left:auto">GET /order/lb/port</span></div>
+          <p class="lc-muted" style="font-size:12px;margin:0 0 10px">{{ t('Two reader instances behind Spring Cloud LoadBalancer; responses alternate between 8071 and 8072.') }}</p>
+          <el-button type="primary" @click="lbOnce" :loading="lb.loading">{{ t('Call once') }}</el-button>
+          <el-button @click="lbTen" :loading="lb.loading">{{ t('Burst ×10') }}</el-button>
+          <div style="margin-top:10px;display:flex;gap:6px;flex-wrap:wrap;min-height:24px">
+            <span v-for="(p,i) in lb.history" :key="i" class="port-chip" :class="'port-'+p">{{p}}</span>
+          </div>
+        </div>
+
+        <!-- Flow control -->
+        <div class="lc-card">
+          <div class="lc-card-title">{{ t('Flow control') }} <span class="lc-chip warn" style="margin-left:auto">@SentinelResource</span></div>
+          <p class="lc-muted" style="font-size:12px;margin:0 0 10px">{{ t('QPS rule = 2 on /order/lb/port. Burst-fire trips blockHandler → S0501 "request too frequent".') }}</p>
+          <el-button type="warning" @click="flowBurst" :loading="flow.loading">{{ t('Burst-fire ×12') }}</el-button>
+          <div style="margin-top:10px;font-size:12px">{{ t('passed {a} · blocked {b}', {a:flow.passed, b:flow.blocked}) }}</div>
+        </div>
+
+        <!-- Circuit breaking -->
+        <div class="lc-card">
+          <div class="lc-card-title">{{ t('Circuit breaking') }} <span class="lc-chip danger" style="margin-left:auto">/order/degrade/{fail}</span></div>
+          <p class="lc-muted" style="font-size:12px;margin:0 0 10px">{{ t('fail=1 forces downstream failure → fallback returns degraded OrderVO (S0502); fail=0 returns normal.') }}</p>
+          <el-button @click="degrade(0)" :loading="deg.loading0">{{ t('fail=0 (normal)') }}</el-button>
+          <el-button type="danger" @click="degrade(1)" :loading="deg.loading1">{{ t('fail=1 (degrade)') }}</el-button>
+          <div style="margin-top:10px;font-size:12px"><span class="lc-muted">{{ t('last:') }}</span> {{deg.last||'—'}}</div>
+        </div>
+
+        <!-- Gateway auth -->
+        <div class="lc-card">
+          <div class="lc-card-title">{{ t('Gateway auth') }} <span class="lc-chip danger" style="margin-left:auto">global JWT filter</span></div>
+          <p class="lc-muted" style="font-size:12px;margin:0 0 10px">{{ t('Any /api path without a token → 401; tampered token → 401; valid token → 200.') }}</p>
+          <el-button @click="authNoToken">{{ t('No token') }}</el-button>
+          <el-button @click="authTampered">{{ t('Tampered') }}</el-button>
+          <el-button @click="authValid">{{ t('Valid') }}</el-button>
+          <div style="margin-top:10px;font-size:12px"><span class="lc-muted">{{ t('last:') }}</span> <el-tag size="small" :type="auth.tagType">{{auth.last}}</el-tag></div>
+        </div>
+
+        <!-- Cache -->
+        <div class="lc-card">
+          <div class="lc-card-title">{{ t('Caching') }} <span class="lc-chip ok" style="margin-left:auto">Spring Cache · Redis</span></div>
+          <p class="lc-muted" style="font-size:12px;margin:0 0 10px">{{ t('Open book #1 detail twice — second read served from Redis (HIT, TTL countdown).') }}</p>
+          <el-button @click="cacheRead" :loading="cache.loading">{{ t('Read detail #1') }}</el-button>
+          <el-button @click="cacheEvict">{{ t('Evict') }}</el-button>
+          <div style="margin-top:10px;font-size:12px">
+            <div>{{ t('state:') }} <el-tag size="small" :type="cache.state==='HIT'?'success':'warning'">{{cache.state}}</el-tag> · {{cache.ms}}ms</div>
+            <div style="display:flex;align-items:center;gap:8px;margin-top:6px"><span class="lc-muted">TTL</span><div class="ttlbar" style="flex:1;max-width:160px"><i :style="{width:cache.pct+'%'}"></i></div><span class="mono" style="font-size:11px">{{cache.ttl}}s</span></div>
+            <div class="lc-muted" style="font-size:11px;margin-top:4px">{{ t('Redis stats — set:{a} hit:{b} miss:{c}', {a:Redis.cacheStats.sets, b:Redis.cacheStats.hits, c:Redis.cacheStats.misses}) }}</div>
+          </div>
+        </div>
+
+        <!-- Config hot refresh -->
+        <div class="lc-card">
+          <div class="lc-card-title">{{ t('Config hot refresh') }} <span class="lc-chip" style="margin-left:auto">Nacos Config · @RefreshScope</span></div>
+          <p class="lc-muted" style="font-size:12px;margin:0 0 10px">{{ t('Edit') }} <span class="mono">loan.limit.max-active</span> {{ t('— BR-1 threshold changes with no restart.') }}</p>
+          <div style="display:flex;gap:8px;align-items:center">
+            <el-input-number v-model="cfg.limit" :min="1" :max="10" size="small"></el-input-number>
+            <el-button type="primary" size="small" @click="cfgPush">{{ t('Push to Nacos') }}</el-button>
+          </div>
+          <div style="margin-top:8px;font-size:12px">{{ t('current:') }} <b>{{Nacos.configs['loan.limit.max-active']}}</b></div>
+          <div class="lc-muted" style="font-size:11px;margin-top:4px">{{ t('Try: set to 2, then borrow a 3rd book in the catalogue → rejected "(2/2)".') }}</div>
+        </div>
+      </div>
+
+      <!-- Request-pipeline log -->
+      <div class="lc-card" style="margin-top:14px">
+        <div class="lc-card-title">{{ t('Request-pipeline trace') }} <span class="lc-muted" style="font-size:11px;margin-left:auto;font-weight:400">{{ t('gateway → service → feign → cache → sentinel (live)') }}</span></div>
+        <div class="lc-log" ref="logBox">
+          <div v-for="(l,i) in LogStore.lines" :key="i" class="ln"><span class="t-time">{{l.t}}</span> <span class="tag" :class="l.cls">{{l.tag}}</span> {{l.msg}}</div>
+          <div v-if="!LogStore.lines.length" class="lc-muted">{{ t('No traffic yet — trigger a demo above or use the app.') }}</div>
+        </div>
+      </div>
+    </div>`,
+    setup(){
+      const Delete=ElementPlusIconsVue.Delete;
+      const lb=reactive({history:[],loading:false});
+      const flow=reactive({passed:0,blocked:0,loading:false});
+      const deg=reactive({loading0:false,loading1:false,last:''});
+      const auth=reactive({last:'',tagType:'info'});
+      const cache=reactive({loading:false,state:'MISS',ms:0,ttl:0,pct:0});
+      const cfg=reactive({limit:Nacos.getConfig('loan.limit.max-active')});
+      const logBox=ref(null);
+      let cacheTimer=null;
+
+      const ruleOf=name=>{const r=Sentinel.rules.filter(x=>x.resource===name);return r.map(x=>x.type).join('+')||'—';};
+
+      const lbOnce=async()=>{ lb.loading=true; const res=await http.get('/api/loan/api/order/lb/port'); lb.loading=false; if(res.code===CODES.OK){lb.history.push(res.data.readerPort); if(lb.history.length>16)lb.history.shift();} };
+      const lbTen=async()=>{ lb.loading=true; lb.history=[]; for(let i=0;i<10;i++){ const res=await http.get('/api/loan/api/order/lb/port'); if(res.code===CODES.OK)lb.history.push(res.data.readerPort);} lb.loading=false; };
+
+      const flowBurst=async()=>{ flow.loading=true; flow.passed=0; flow.blocked=0; const tasks=[]; for(let i=0;i<12;i++) tasks.push(http.get('/api/loan/api/order/lb/port')); const results=await Promise.all(tasks); results.forEach(r=>{ if(r.code===CODES.OK)flow.passed++; else flow.blocked++; }); flow.loading=false; };
+
+      const degrade=async(f)=>{ f?deg.loading1=true:deg.loading0=true; const res=await http.get('/api/loan/api/order/degrade/'+f); f?deg.loading1=false:deg.loading0=false; deg.last = res.code===CODES.S0502 ? t('S0502 degraded OrderVO') : (res.code===CODES.OK ? t('normal aggregated') : '['+res.code+']'); };
+
+      const authNoToken=async()=>{ const saved=CURRENT_TOKEN; CURRENT_TOKEN=null; const res=await http.get('/api/loan/api/order/lb/port',null,{silent401:true}); CURRENT_TOKEN=saved; auth.last=t('401 unauthorized'); auth.tagType='danger'; ElMsg.error(t('401 — no token')); };
+      const authTampered=async()=>{ const saved=CURRENT_TOKEN; if(saved){const parts=saved.split('.'); parts[2]=parts[2].slice(0,8)+'tampered'; CURRENT_TOKEN=parts.join('.');} const res=await http.get('/api/loan/api/order/lb/port',null,{silent401:true}); CURRENT_TOKEN=saved; auth.last=t('401 tampered'); auth.tagType='danger'; ElMsg.error(t('401 — tampered signature')); };
+      const authValid=async()=>{ const res=await http.get('/api/loan/api/order/lb/port',null,{silent401:true}); if(res.code===CODES.OK){auth.last=t('200 ok');auth.tagType='success';ElMsg.success(t('200 — token valid'));} else {auth.last='['+res.code+']';auth.tagType='warning';} };
+
+      const cacheRead=async()=>{ cache.loading=true; const t0=performance.now(); const res=await http.get('/api/book/api/book/1'); cache.ms=Math.round(performance.now()-t0); cache.loading=false; if(res.code===CODES.OK){ const last=LogStore.lines.filter(l=>l.tag==='BOOK').slice(-1)[0]; cache.state=(last&&/MISS/.test(last.msg))?'MISS':'HIT'; tickCache(); } };
+      const tickCache=()=>{ if(cacheTimer)clearInterval(cacheTimer); const upd=()=>{const tl=Redis.ttl('book:detail',1);cache.ttl=tl;cache.pct=tl?clamp(Math.round(tl/300*100),0,100):0; if(tl<=0)cache.state='MISS';}; upd(); cacheTimer=setInterval(upd,1000); };
+      const cacheEvict=()=>{ Redis.evict('book:detail',1); cache.state='MISS'; cache.ttl=0; cache.pct=0; ElMsg.success(t('cache evicted')); };
+
+      const cfgPush=()=>{ Nacos.setConfig('loan.limit.max-active', cfg.limit); ElNotif({title:t('Nacos Config pushed'),message:t('loan.limit.max-active = {n} (hot, no restart)', {n:cfg.limit}),type:'success'}); };
+
+      watch(()=>LogStore.lines.length, async()=>{ await nextTick(); if(logBox.value) logBox.value.scrollTop=logBox.value.scrollHeight; });
+
+      onMounted(tickCache);
+      return {lb,lbOnce,lbTen,flow,flowBurst,deg,degrade,auth,authNoToken,authTampered,authValid,cache,cacheRead,cacheEvict,cfg,cfgPush,Nacos,Sentinel,Redis,LogStore,ruleOf,clearLog,Delete,logBox};
+    }
+  };
+
+</script> <!-- front-end SPA -->
+  <script>
+/* =====================================================================
+ * Library-Cloud — frontend/js/views/home.js
+ * Home landing view (guests + signed-in)
+ * Extracted verbatim from the original single-file build (library-cloud.html).
+ * ===================================================================== */
+
+  /* ---- Home (landing page for guests + signed-in users) ---- */
+  const HomeView={
+    template:`<div>
+      <section class="lc-hero">
+        <div class="lc-hero-inner">
+          <div class="lc-hero-text">
+            <span class="lc-hero-badge">{{ t('Distributed library · live microservice simulation') }}</span>
+            <h1>{{ t('Your library,') }} <span class="grad">{{ t('in the cloud') }}</span>{{ t('.') }}</h1>
+            <p>{{ t('Borrow, renew and return books through a real distributed pipeline — an API gateway with JWT auth, service discovery, load balancing, flow control, circuit breaking and Redis caching — all running live in your browser. No account needed to browse the shelf.') }}</p>
+            <div class="lc-hero-cta">
+              <el-button size="large" type="primary" @click="go('catalogue')">{{ t('Browse the catalogue →') }}</el-button>
+              <el-button v-if="!isLoggedIn" size="large" @click="go('login')">{{ t('Sign in') }}</el-button>
+              <el-button v-else size="large" @click="go('loans')">{{ t('My loans') }}</el-button>
+            </div>
+            <div class="lc-hero-chips">
+              <span>Nacos :8848</span><span>Gateway :7000</span><span>OpenFeign</span><span>LoadBalancer</span><span>Sentinel :8858</span><span>Redis :6379</span>
+            </div>
+          </div>
+          <div class="lc-hero-art">
+            <div class="hc" v-for="b in heroBooks" :key="b.id" :style="coverPh(b.title)">
+              <img v-if="b.isbn" v-cover :src="coverUrl(b.isbn)" :alt="b.title" @error="coverFail" @load="coverOk">
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <div class="lc-stat-grid" v-loading="loading">
+        <div class="lc-stat-tile" v-for="t in tiles" :key="t.l">
+          <div class="ico" :style="{background:t.bg}">{{t.ico}}</div>
+          <div class="v">{{t.v}}</div>
+          <div class="l">{{t.l}}</div>
+        </div>
+      </div>
+
+      <div class="lc-card">
+        <div class="lc-card-title">{{ t('On the shelf now') }}
+          <el-button text type="primary" style="margin-left:auto" @click="go('catalogue')">{{ t('View all {n} titles →', {n:stats.titles}) }}</el-button>
+        </div>
+        <div style="min-height:120px">
+          <div class="lc-grid" style="grid-template-columns:repeat(auto-fill,minmax(150px,1fr))">
+            <div v-for="b in featured" :key="b.id" class="lc-book-card" style="cursor:pointer" @click="go('catalogue')">
+              <div class="lc-cover" :style="coverPh(b.title)">
+                <div class="ph"><span class="big">{{initialsOf(b.title)}}</span><span class="sm">{{b.title}}</span></div>
+                <img v-if="b.isbn" v-cover :src="coverUrl(b.isbn)" loading="lazy" :alt="b.title" @error="coverFail" @load="coverOk">
+              </div>
+              <div class="lc-book-title" style="font-size:12.5px">{{b.title}}</div>
+              <div class="lc-book-author">{{b.author}}</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="lc-card">
+        <div class="lc-card-title">{{ t('Request path — every click travels the whole pipeline') }}</div>
+        <div class="lc-arch">
+          <div class="lc-arch-box"><div class="t">🖥 {{ t('Browser SPA') }}</div><div class="d">{{ t('Vue 3 + Element Plus · single page, no build step') }}</div></div>
+          <div class="lc-arch-arrow">→</div>
+          <div class="lc-arch-box" style="border-color:#c7d2fe;background:#f5f7ff"><div class="t">🔐 {{ t('Gateway :7000') }}</div><div class="d">{{ t('JWT filter · route prefixes · RBAC · CORS') }}</div></div>
+          <div class="lc-arch-arrow">→</div>
+          <div class="lc-arch-box"><div class="t">⚙️ {{ t('Loan :8091') }}</div><div class="d">{{ t('Orchestrator · business rules · Sentinel resources') }}</div></div>
+          <div class="lc-arch-arrow">→</div>
+          <div class="lc-arch-box"><div class="t">👥 {{ t('Reader :8071/:8072') }}</div><div class="d">{{ t('Auth + profiles · 2 instances behind LoadBalancer') }}</div></div>
+          <div class="lc-arch-arrow">→</div>
+          <div class="lc-arch-box"><div class="t">📚 {{ t('Book :8081') }}</div><div class="d">{{ t('Catalogue + stock · Redis-cached details') }}</div></div>
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:12px">
+          <el-tag size="small" effect="plain" round>{{ t('Nacos · discovery + config :8848') }}</el-tag>
+          <el-tag size="small" effect="plain" round>{{ t('Redis · Spring Cache :6379') }}</el-tag>
+          <el-tag size="small" effect="plain" round>{{ t('Sentinel · flow + circuit :8858') }}</el-tag>
+          <el-tag size="small" effect="plain" round>{{ t('Open Library · covers + import') }}</el-tag>
+        </div>
+      </div>
+
+      <div class="lc-grid" style="grid-template-columns:repeat(auto-fit,minmax(250px,1fr))">
+        <div class="lc-card lc-book-card role-card" style="margin-bottom:0" @click="go('catalogue')" role="button">
+          <div class="role-card-ico" style="background:#eef2ff">👀</div>
+          <h3>{{ t('For guests') }}</h3>
+          <p>{{ t('Browse and search the whole catalogue without an account. Open any book for stock, shelf location and its live Redis cache state.') }}</p>
+          <el-button text type="primary">{{ t('Open the catalogue →') }}</el-button>
+        </div>
+        <div class="lc-card lc-book-card role-card" style="margin-bottom:0" @click="isLoggedIn?go('loans'):go('login')" role="button">
+          <div class="role-card-ico" style="background:#e6f7ed">📖</div>
+          <h3>{{ t('For readers') }}</h3>
+          <p>{{ t('Sign in to borrow available copies, renew loans (up to 2 × 15 days) and return anytime. Business rules BR-1…BR-8 guard every step.') }}</p>
+          <el-button text type="primary">{{ isLoggedIn ? t('My loans →') : t('Sign in →') }}</el-button>
+        </div>
+        <div class="lc-card lc-book-card role-card" style="margin-bottom:0" @click="go('governance')" role="button">
+          <div class="role-card-ico" style="background:#fdecec">🛠️</div>
+          <h3>{{ t('For admins') }}</h3>
+          <p>{{ t('Manage books and stock, run the overdue scan, hot-push Nacos config and fire Sentinel flow/circuit demos in the Governance Lab.') }}</p>
+          <el-button text type="primary">{{ t('Open the Governance Lab →') }}</el-button>
+        </div>
+      </div>
+    </div>`,
+    setup(){
+      const loading=ref(false);
+      const stats=reactive({titles:0,copies:0,available:0,activeLoans:0,readers:0,servicesUp:0});
+      const featured=ref([]);
+      const heroBooks=computed(()=>featured.value.slice(0,4));
+      const load=async()=>{
+        loading.value=true;
+        const [s,list]=await Promise.all([
+          http.get('/api/book/api/book/stats'),
+          http.get('/api/book/api/book/list',{page:1,size:24})
+        ]);
+        if(s.code===CODES.OK) Object.assign(stats,s.data);
+        if(list.code===CODES.OK) featured.value=list.data.items.filter(b=>b.available>0).slice(0,6);
+        loading.value=false;
+      };
+      const bgs=['#eef2ff','#fff7e6','#e6f7ed','#fef2f2','#eff6ff','#ecfdf5'];
+      const icos=['📚','📦','✅','🔁','👥','🟢'];
+      const labels=['Titles','Copies on shelf','Available now','Active loans','Readers','Services UP'];
+      const tiles=computed(()=>[stats.titles,stats.copies,stats.available,stats.activeLoans,stats.readers,stats.servicesUp].map((v,i)=>({ico:icos[i],v,l:t(labels[i]),bg:bgs[i]})));
+      onMounted(load);
+      return {stats,featured,heroBooks,loading,tiles,go,isLoggedIn,Session,coverUrl,coverPh,initialsOf,coverFail,coverOk};
+    }
+  };
+
+  /* =========================== ROOT APP =========================== */
+
+</script> <!-- front-end SPA -->
+  <script>
+/* =====================================================================
+ * Library-Cloud — frontend/js/views/chatbot.js
+ * Libby — AI chatbot assistant (floating widget, all roles incl. guest)
+ * Powered by OpenRouter (model: nvidia/nemotron-3-ultra-550b-a55b:free).
+ * Calls the OpenRouter chat-completions API directly from the browser —
+ * no build step, consistent with the rest of the SPA.
+ * ===================================================================== */
+
+  /* ---------------- Configuration ----------------
+   * Paste a valid OpenRouter API key below (https://openrouter.ai/keys).
+   * NOTE: this is a client-side demo app, so the key lives in the page
+   * source — use a scoped/limited key and rotate it if it leaks.        */
+  const LC_AI = {
+    OPENROUTER_API_KEY: 'sk-or-v1-13f6dc1e775c4bb1d06da6783b858398bb710337850508230808da1803aed',
+    OPENROUTER_MODEL:   'nvidia/nemotron-3-ultra-550b-a55b:free',
+    OPENROUTER_URL:     'https://openrouter.ai/api/v1/chat/completions',
+    MAX_HISTORY:        12,   // messages (user+assistant) sent as context
+    MAX_TOKENS:         700,
+    TIMEOUT_MS:         60000 // abort a hung request after 60 s
+  };
+
+  const LC_AI_SYSTEM = [
+    'You are "Libby", the friendly AI assistant embedded in Library-Cloud, a distributed library lending system built as a course project in the mall-cloud style.',
+    'Answer questions about THIS system (and about library lending in general) concisely, in plain text (short paragraphs and "-" bullet lines; never markdown tables or headings). Keep answers under ~130 words unless the user asks for detail.',
+    '',
+    'System facts you may rely on:',
+    '- Student project by Walid El Kouti (ID 231091005), solo, Architecture-Based Software Development.',
+    '- Runtime model: Vue 3 + Element Plus SPA -> api-gateway :7000 (Spring Cloud Gateway, global JWT filter, CORS) -> service-reader :8071/:8072 (provider, 2 instances for load-balancing demo), service-book :8081 (catalogue + stock), service-loan :8091 (consumer/orchestrator using OpenFeign).',
+    '- Governance: Nacos :8848 (discovery + config hot refresh), Redis :6379 (Spring Cache, TTL), Sentinel :8858 (QPS flow control -> S0501, circuit breaking -> S0502), JWT HS256 (2h expiry).',
+    '- Borrow flow: POST /api/loan/api/order/borrow/{bookId} -> gateway routes + JWT check -> loan service validates reader ACTIVE (BR-7), stock >= 1 (BR-3), within active-loan limit (BR-1, default 5, Nacos-refreshable), no duplicate borrow (BR-2) -> conditional atomic stock deduct -> loan saved as BORROWED -> aggregated OrderVO (reader+book+loan) returned. Validation precedes deduction; a failed insert triggers a compensating stock restore.',
+    '- Other rules: 30-day loan, +15-day renewal, max 2 renewals (BR-4); renew only while BORROWED and not overdue (BR-5); overdue scan marks OVERDUE (BR-6); admin endpoints reject non-admin JWTs (BR-8).',
+    '- Error codes: A0401 unauthorized, A0403 forbidden, B0102 reader blocked, B0202 out of stock, B0301 borrow limit, B0302 duplicate borrow, B0401 invalid renewal, S0501 rate-limited, S0502 degraded.',
+    '- Demo accounts: admin/admin123 (ADMIN, governance lab), reader1/reader123 (holds an overdue loan), reader2/reader123 (holds an active loan), reader3/reader123 (BLOCKED - demonstrates BR-7). Guests may browse the catalogue without signing in.',
+    '- Verification: 10 demo scenarios (SC-01..SC-10) and 22 automated Playwright checks on the separated build, all passing.',
+    '- Persistence: sql/schema.sql + sql/seed.sql (H2 MODE=MySQL / MySQL 8).',
+    '',
+    'If asked something unrelated to the system, answer briefly and helpfully, then offer to explain Library-Cloud.',
+    'You cannot take actions (borrow/return) yourself - point the user to the right view or endpoint instead.'
+  ].join('\n');
+
+  const ChatbotWidget = {
+    template: `
+      <div class="lc-chat-root">
+        <!-- floating action button -->
+        <button v-show="!open" class="lc-chat-fab" :class="{pulse:busy}" @click="openPanel()" aria-label="Open AI assistant">
+          <el-icon :size="26"><component :is="'ChatDotRound'"/></el-icon>
+          <span v-if="unread" class="lc-chat-dot"></span>
+          <span class="lc-chat-fab-tip">{{ t('Ask Libby') }}</span>
+        </button>
+
+        <!-- chat panel -->
+        <transition name="lc-chat-pop">
+          <div v-if="open" class="lc-chat-panel" role="dialog" aria-label="AI assistant">
+            <div class="lc-chat-head">
+              <div class="lc-chat-avatar"><el-icon :size="17"><component :is="'MagicStick'"/></el-icon></div>
+              <div class="lc-chat-head-txt">
+                <div class="lc-chat-title">{{ t('Libby · AI Assistant') }}</div>
+                <div class="lc-chat-sub">{{ LC_AI.OPENROUTER_MODEL }}</div>
+              </div>
+              <el-button text class="lc-chat-head-btn" @click="clearChat" :disabled="busy" :title="t('Clear conversation')">
+                <el-icon :size="16"><component :is="'Delete'"/></el-icon>
+              </el-button>
+              <el-button text class="lc-chat-head-btn" @click="open=false">
+                <el-icon :size="18"><component :is="'Close'"/></el-icon>
+              </el-button>
+            </div>
+
+            <div class="lc-chat-body" ref="body">
+              <div v-for="(m,i) in msgs" :key="i" class="lc-chat-row" :class="'is-'+m.role">
+                <div class="lc-chat-bubble">{{ m.text }}</div>
+              </div>
+              <div v-if="busy" class="lc-chat-row is-assistant">
+                <div class="lc-chat-bubble typing"><span></span><span></span><span></span></div>
+              </div>
+              <div v-if="msgs.length<=1 && !busy" class="lc-chat-suggest">
+                <button v-for="s in suggestions" :key="s" class="lc-chat-chip" @click="send(s)">{{ s }}</button>
+              </div>
+            </div>
+
+            <div class="lc-chat-input">
+              <el-input
+                v-model="input"
+                type="textarea"
+                :autosize="{minRows:1, maxRows:4}"
+                resize="none"
+                :placeholder="t('Ask about the borrow flow, rules, demo accounts…')"
+                @keydown.enter.exact.prevent="send()"
+              />
+              <el-button class="lc-chat-send" type="primary" :loading="busy" @click="send()" aria-label="Send">
+                <el-icon v-if="!busy" :size="16"><component :is="'Promotion'"/></el-icon>
+              </el-button>
+            </div>
+          </div>
+        </transition>
+      </div>`,
+    setup(){
+      const { ref, nextTick } = Vue;
+      const open = ref(false), busy = ref(false), unread = ref(false);
+      const input = ref(''), msgs = ref([]);
+      const body = ref(null);
+      const suggestions=computed(()=>[
+        'How does the borrow flow work?',
+        'What are the demo accounts?',
+        'Explain the governance features',
+        'What does error B0301 mean?'
+      ].map(s=>t(s)));
+      let welcomed = false;
+
+      function scrollBottom(){
+        const el = body.value; if(el) el.scrollTop = el.scrollHeight;
+      }
+      function welcome(){
+        if(welcomed) return; welcomed = true;
+        msgs.value.push({ role:'assistant', text:
+          t("Hi! I'm Libby, the Library-Cloud assistant \u{1F916}\nAsk me anything about this system \u2014 the borrow flow, the business rules (BR-1\u2026BR-8), the governance stack (Nacos, Sentinel, Redis), or the demo accounts.")
+        });
+      }
+      function openPanel(){
+        open.value = true; unread.value = false; welcome();
+        nextTick(scrollBottom);
+      }
+      function sysPrompt(){
+        let who = 'guest';
+        try { if(Session.profile && Session.profile.username) who = Session.profile.username+' ('+Session.profile.role+')'; } catch(e){}
+        return LC_AI_SYSTEM +
+          '\n\nLANGUAGE: if the current interface language is zh (Chinese), reply in Simplified Chinese; otherwise reply in English. Current interface language: ' + Lang.lang +
+          '\n\nThe person you are talking to is currently: ' + who + ' — open view: ' + (location.hash||'#home');
+      }
+      function friendlyError(status, detail){
+        if(status===401 || status===403){
+          return t('OpenRouter rejected the API key ({n}). The key is missing, revoked or invalid.\nFix: paste a valid key into LC_AI.OPENROUTER_API_KEY at the top of frontend/js/views/chatbot.js, then clear this chat.', {n:status});
+        }
+        if(status===429){
+          return t('Rate limit reached on the free model ({n}). Wait a moment and try again, or switch LC_AI.OPENROUTER_MODEL to another free model in frontend/js/views/chatbot.js.', {n:status});
+        }
+        if(status===402){
+          return t('This model requires credits ({n}). Switch LC_AI.OPENROUTER_MODEL to a ":free" model in frontend/js/views/chatbot.js.', {n:status});
+        }
+        return t('OpenRouter returned {a}{b}. Check the model id and key in frontend/js/views/chatbot.js.', {a:status, b:detail? (': '+detail):''});
+      }
+      async function send(preset){
+        const txt = String(preset!=null ? preset : input.value||'').trim();
+        if(!txt || busy.value) return;
+        if(!open.value) open.value = true;
+        welcome();
+        input.value = '';
+        msgs.value.push({ role:'user', text:txt });
+        busy.value = true;
+        await nextTick(); scrollBottom();
+        const history = msgs.value
+          .filter(m => m.role==='user' || m.role==='assistant')
+          .slice(-LC_AI.MAX_HISTORY)
+          .map(m => ({ role:m.role, content:m.text }));
+        const ctrl = new AbortController();
+        const timer = setTimeout(() => ctrl.abort(), LC_AI.TIMEOUT_MS);
+        try {
+          const res = await fetch(LC_AI.OPENROUTER_URL, {
+            method:'POST',
+            headers:{
+              'Authorization':'Bearer '+LC_AI.OPENROUTER_API_KEY,
+              'Content-Type':'application/json',
+              'HTTP-Referer': location.origin || 'https://library-cloud.local',
+              'X-Title':'Library-Cloud'
+            },
+            body: JSON.stringify({
+              model: LC_AI.OPENROUTER_MODEL,
+              messages: [{ role:'system', content: sysPrompt() }].concat(history),
+              max_tokens: LC_AI.MAX_TOKENS,
+              temperature: 0.6
+            }),
+            signal: ctrl.signal
+          });
+          let data = {}; try { data = await res.json(); } catch(e){}
+          if(!res.ok){
+            const detail = data && data.error && data.error.message;
+            msgs.value.push({ role:'error', text: friendlyError(res.status, detail) });
+          } else {
+            const reply = ((((data.choices||[])[0]||{}).message||{}).content||'').trim();
+            msgs.value.push({ role:'assistant', text: reply || t('(the model returned an empty reply — try again)') });
+            if(!open.value) unread.value = true;
+          }
+        } catch(e) {
+          const aborted = e && (e.name === 'AbortError' || /aborted/i.test(String(e.message||'')));
+          msgs.value.push({ role:'error', text: aborted
+            ? t('The request took too long and was cancelled (60 s timeout). Try again in a moment.')
+            : t('Could not reach OpenRouter ({n}).\nCheck your internet connection, or serve the app over http:// instead of file:// if your browser blocks the request.', {n:(e&&e.message)||'network error'}) });
+        } finally {
+          clearTimeout(timer);
+          busy.value = false;
+          await nextTick(); scrollBottom();
+        }
+      }
+      function clearChat(){
+        if(busy.value) return;
+        msgs.value = []; welcomed = false; welcome(); scrollBottom();
+      }
+      return { LC_AI, open, busy, unread, input, msgs, body, suggestions, send, clearChat, openPanel };    }
+  };
+
+</script> <!-- front-end SPA · Libby AI assistant -->
+  <script>
+/* =====================================================================
+ * Library-Cloud — frontend/js/app.js
+ * Root component + application mount
+ * Shell layout (collapsible sidebar, glass topbar) · registers icons, v-cover directive,
+view components and the global error handler, then mounts #app
+ * Extracted verbatim from the original single-file build (library-cloud.html).
+ * Runtime model: gateway :7000 -> service-loan :8091 -> service-reader :8071/:8072
+ *                                              \--> service-book  :8081
+ *         platform: Nacos :8848 · Redis :6379 · Sentinel :8858 · JWT HS256
+ * ===================================================================== */
+
+  const App={
+    template:`<div class="lc-shell">
+      <!-- sidebar -->
+      <aside class="lc-aside" :class="{collapsed}">
+        <div class="lc-brand">
+          <div class="lc-logo">📚</div>
+          <div v-if="!collapsed">
+            <div class="lc-brand-title">Library-Cloud</div>
+            <div class="lc-brand-sub">SPRING CLOUD · 231091005</div>
+          </div>
+        </div>
+        <nav class="lc-nav">
+          <div v-for="r in nav" :key="r.name" class="lc-nav-item" :class="{active:current===r.name}" @click="go(r.name)">
+            <span class="ico"><el-icon><component :is="r.icon"/></el-icon></span>
+            <span class="lc-nav-label">{{ t(r.label) }}</span>
+          </div>
+          <div v-if="!isLoggedIn" class="lc-nav-item" :class="{active:current==='login'}" @click="go('login')">
+            <span class="ico"><el-icon><component :is="'UserFilled'"/></el-icon></span>
+            <span class="lc-nav-label">{{ t('Sign in') }}</span>
+          </div>
+        </nav>
+        <div class="lc-aside-foot">
+          <div>WALID EL KOUTI · SOLO</div>
+          <div>RAD v1.1 · 2025-11-26</div>
+          <div style="margin-top:4px;color:#8fa7ff">{{ t('guests browse free') }}</div>
+        </div>
+      </aside>
+
+      <!-- main -->
+      <div class="lc-main">
+        <header class="lc-topbar">
+          <el-button text @click="collapsed=!collapsed" style="padding:6px"><el-icon :size="20"><component :is="collapsed?'Expand':'Fold'"/></el-icon></el-button>
+          <h1>{{title}}</h1>
+          <el-button text class="lc-lang-btn" @click="toggleLang" :title="t('Language / 语言')">
+            <el-icon :size="14" style="margin-right:3px"><component :is="'SwitchFilled'"/></el-icon>{{ Lang.lang==='zh' ? 'EN' : '中文' }}
+          </el-button>
+          <template v-if="isLoggedIn">
+            <span class="lc-chip ok"><span class="dot"></span>{{Session.profile.realName}}</span>
+            <span class="role-badge" :class="'role-'+Session.profile.role.toLowerCase()">{{Session.profile.role}}</span>
+            <span v-if="Session.profile.activeLoans!=null" class="lc-chip">{{ t('{n} active', {n:Session.profile.activeLoans}) }}</span>
+            <el-button text type="danger" @click="logout">{{ t('Sign out') }}</el-button>
+          </template>
+          <template v-else>
+            <span class="lc-chip">{{ t('visitor') }}</span>
+            <el-button type="primary" size="small" @click="go('login')">{{ t('Sign in') }}</el-button>
+          </template>
+        </header>
+        <main class="lc-views">
+          <div class="lc-container">
+            <transition name="lc-fade" mode="out-in">
+              <component :is="viewComp"></component>
+            </transition>
+          </div>
+        </main>
+      </div>
+
+      <!-- Libby — floating AI assistant (all roles incl. guest) -->
+      <chatbot-widget></chatbot-widget>
+    </div>`,
+    setup(){
+      const collapsed=ref(window.innerWidth<860);
+      const iconNames={home:'HomeFilled',catalogue:'Reading',loans:'Tickets','admin-books':'Box','admin-readers':'User',governance:'Cpu'};
+      const nav=computed(()=>ROUTES.filter(r=>{ const role=Session.profile?Session.profile.role:'VISITOR'; return r.roles.includes(role); }).map(r=>({...r,icon:iconNames[r.name]})));
+      const current=computed(()=>guardRole());
+      const viewComp=computed(()=>{
+        const c=current.value;
+        if(c==='home')return HomeView;
+        if(c==='login')return LoginView;
+        if(c==='catalogue')return CatalogueView;
+        if(c==='loans')return MyLoansView;
+        if(c==='admin-books')return AdminBooksView;
+        if(c==='admin-readers')return AdminReadersView;
+        if(c==='governance')return GovernanceView;
+        return HomeView;
+      });
+      const titleMap={home:'Home',login:'Sign in',catalogue:'Book Catalogue',loans:'My Loans','admin-books':'Admin · Books & Stock','admin-readers':'Admin · Readers',governance:'Governance Lab'};
+      const title=computed(()=>t(titleMap[current.value]||'Library-Cloud'));
+      const logout=()=>{ clearSession(); ElMsg.success(t('Signed out')); go('home'); };
+
+      onMounted(()=>{ syncHash(); if(!location.hash)go('home'); });
+      return {collapsed,nav,current,viewComp,title,isLoggedIn,Session,Lang,toggleLang,go,logout};
+    }
+  };
+
+  const app=createApp(App);
+  app.use(ElementPlus);
+  app.config.globalProperties.t=t;      // site-wide bilingual UI
+  app.config.globalProperties.Lang=Lang;
+  for(const [k,comp] of Object.entries(ElementPlusIconsVue)) app.component(k, comp);
+  app.directive('cover', vCover);
+  app.component('LoginView',LoginView);
+  app.component('HomeView',HomeView);
+  app.component('CatalogueView',CatalogueView);
+  app.component('MyLoansView',MyLoansView);
+  app.component('AdminBooksView',AdminBooksView);
+  app.component('AdminReadersView',AdminReadersView);
+  app.component('GovernanceView',GovernanceView);
+  app.component('ChatbotWidget',ChatbotWidget);
+  app.config.errorHandler=(err)=>{ console.error('[App error]', err); };
+  app.mount('#app');
+
+</script> <!-- front-end SPA -->
+</body>
+</html>

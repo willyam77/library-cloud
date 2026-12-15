@@ -18,14 +18,14 @@ header; rejected tokens end the session cleanly (v1.1 401 handling)
         if(!silent && b.reason==='invalid' && Session.token){
           // a token was presented but rejected -> genuinely expired/tampered: end the session cleanly
           clearSession();
-          ElMsg.error('Session expired — please sign in again');
+          ElMsg.error(t('Session expired — please sign in again'));
           go('login');
         }else if(!silent){
-          ElMsg.error('Unauthorized: '+((b&&b.message)||'token'));
+          ElMsg.error(t('Unauthorized: {n}', {n:(b&&b.message)||'token'}));
         }
         return {code:b.code, message:b.message, data:null, _401:true};
       }
-      if(status===404){ ElMsg.error('No route for '+path); return {code:b.code, message:b.message, data:null}; }
+      if(status===404){ ElMsg.error(t('No route for {n}', {n:path})); return {code:b.code, message:b.message, data:null}; }
       return b; // Result envelope
     },
     get(path, params, opts){ return this.request('GET', path, params||{}, opts); },

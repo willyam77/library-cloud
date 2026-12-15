@@ -47,7 +47,7 @@
     const res=await promise;
     if(res.code===CODES.OK){ if(okMsg) ElMsg.success(okMsg); return res; }
     const tone = res.code===CODES.A0401||res.code===CODES.A0403?'error': (res.code===CODES.S0501?'warning':'error');
-    ElMsg[tone]({message:`[${res.code}] ${res.message}`, duration:3200});
+    ElMsg[tone]({message:`[${res.code}] ${tb(res.message, res.code)}`, duration:3200});
     return res;
   }
 

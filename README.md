@@ -240,7 +240,9 @@ overflow at a 375 px mobile viewport).
 
 ---
 
-## 10. What changed in v1.1 (UX / guest access / covers)
+## 10. Changelog
+
+**v1.1 — UX / guest access / covers**
 
 | Change                    | Detail                                                                                                                         |
 |---------------------------|--------------------------------------------------------------------------------------------------------------------------------|
@@ -253,9 +255,26 @@ overflow at a 375 px mobile viewport).
 | **Modern UI/UX**          | Inter typeface, indigo→violet accent system, soft shadows and 14 px radii, glass topbar, hover-lift cards, smooth view transitions, skeleton loaders while the catalogue fetches, poster-style book cards with availability pills, polished dialogs/tables/buttons, compact mobile topbar. |
 | **Boot fix**              | Service instances now register in Nacos before the first view mounts (children mount before the root), removing a transient `E0500 no instance` toast at page open. |
 
+**v1.2 — bilingual UI · Libby AI assistant · full single-file demo**
+
+| Change                     | Detail                                                                                                    |
+|----------------------------|-----------------------------------------------------------------------------------------------------------|
+| **Bilingual UI (EN ⇄ 中文)** | A language toggle in the topbar (globe / "中文" button) switches the **whole website** between English and Simplified Chinese — nav, home, catalogue, loans, both admin views, Governance Lab, dialogs, toasts and backend business messages. Choice persists in `localStorage`. See §11. |
+| **Libby AI assistant**     | OpenRouter-powered chatbot on every view (see §12).                                                      |
+| **Full demo file**         | `library-cloud.html` at the repo root — a generated **single-file build** of the whole system (SPA + backend runtime + i18n + chatbot inlined; Vue/Element Plus still load from CDN). Open it directly in any browser, no server needed. |
+
 ---
 
-## 11. AI assistant — Libby (OpenRouter)
+## 11. Bilingual UI (EN ⇄ 中文)
+
+- **Switcher:** topbar button (`中文` in English mode, `EN` in Chinese mode), available to every role on every view, including guests; the choice is stored in `localStorage` and re-applied on the next visit.
+- **Coverage:** all navigation and titles, every view (home hero, catalogue, my loans, admin books/readers, Governance Lab), dialogs, alerts, buttons, placeholders, toasts — including the backend business messages (BR-1…BR-8 error texts) translated at the toast boundary.
+- **Mechanism:** English UI strings are used directly as dictionary keys (`t('Sign in')` → `登录`), so the English build needs no maintenance and unknown strings fall back gracefully. The `t()` translator reads a reactive `Lang.lang`, so every open view re-renders instantly on toggle. Technical identifiers (ports, service names, state names BORROWED/OVERDUE/RETURNED, error codes) intentionally stay in their canonical form.
+- **Book data** (titles, authors, categories) remains in its original language — it is catalogue data, not UI chrome.
+
+---
+
+## 12. AI assistant — Libby (OpenRouter)
 
 The SPA embeds **Libby**, an AI chatbot assistant available on every view, for **all roles
 including guests**: a floating action button (bottom-right) opens the chat panel. Libby answers
@@ -279,12 +298,13 @@ aborts hung requests after 60 s, and reports API problems as friendly in-chat er
 
 ---
 
-## 12. Repository files
+## 13. Repository files
 
+- `library-cloud.html` — **full single-file demo** (generated: SPA + backend runtime + i18n + chatbot inlined); open directly in a browser.
 - `frontend/index.html` — SPA entry point (open in a browser).
 - `frontend/css/styles.css` — full stylesheet (layout, hero, cards, covers, log panel).
 - `frontend/css/chatbot.css` — Libby AI assistant widget styles.
-- `frontend/js/` — `globals.js`, `helpers.js` (Open Library covers + search), `api.js`
+- `frontend/js/` — `globals.js`, `i18n.js` (EN ⇄ 中文 translator), `helpers.js` (Open Library covers + search), `api.js`
   (axios-like client), `session.js` (session + hash router), `app.js` (shell + mount),
   `views/` — login, catalogue, my-loans, admin-books, admin-readers, governance, home,
   chatbot (Libby AI assistant, OpenRouter).

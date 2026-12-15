@@ -224,3 +224,7 @@
     .lc-flow{font-family:ui-monospace,monospace;font-size:11.5px;background:#0f1419;color:#c9d1d9;border-radius:8px;padding:10px 12px;line-height:1.7;overflow-x:auto}
     .lc-flow .s{color:#8b98a9}
     .lc-flow .hl{color:#4ea1ff;font-weight:600}
+
+    /* language switcher (topbar) */
+    .lc-lang-btn{ font-weight:700; letter-spacing:.4px; color:#4353c9 !important; padding:6px 10px !important; }
+    .lc-lang-btn:hover{ background:#eef1fe !important; }

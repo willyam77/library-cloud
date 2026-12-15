@@ -45,7 +45,7 @@
         <button v-show="!open" class="lc-chat-fab" :class="{pulse:busy}" @click="openPanel()" aria-label="Open AI assistant">
           <el-icon :size="26"><component :is="'ChatDotRound'"/></el-icon>
           <span v-if="unread" class="lc-chat-dot"></span>
-          <span class="lc-chat-fab-tip">Ask Libby</span>
+          <span class="lc-chat-fab-tip">{{ t('Ask Libby') }}</span>
         </button>
 
         <!-- chat panel -->
@@ -54,10 +54,10 @@
             <div class="lc-chat-head">
               <div class="lc-chat-avatar"><el-icon :size="17"><component :is="'MagicStick'"/></el-icon></div>
               <div class="lc-chat-head-txt">
-                <div class="lc-chat-title">Libby · AI Assistant</div>
+                <div class="lc-chat-title">{{ t('Libby · AI Assistant') }}</div>
                 <div class="lc-chat-sub">{{ LC_AI.OPENROUTER_MODEL }}</div>
               </div>
-              <el-button text class="lc-chat-head-btn" @click="clearChat" :disabled="busy">
+              <el-button text class="lc-chat-head-btn" @click="clearChat" :disabled="busy" :title="t('Clear conversation')">
                 <el-icon :size="16"><component :is="'Delete'"/></el-icon>
               </el-button>
               <el-button text class="lc-chat-head-btn" @click="open=false">
@@ -83,7 +83,7 @@
                 type="textarea"
                 :autosize="{minRows:1, maxRows:4}"
                 resize="none"
-                placeholder="Ask about the borrow flow, rules, demo accounts…"
+                :placeholder="t('Ask about the borrow flow, rules, demo accounts…')"
                 @keydown.enter.exact.prevent="send()"
               />
               <el-button class="lc-chat-send" type="primary" :loading="busy" @click="send()" aria-label="Send">
@@ -98,12 +98,12 @@
       const open = ref(false), busy = ref(false), unread = ref(false);
       const input = ref(''), msgs = ref([]);
       const body = ref(null);
-      const suggestions = [
+      const suggestions=computed(()=>[
         'How does the borrow flow work?',
         'What are the demo accounts?',
         'Explain the governance features',
         'What does error B0301 mean?'
-      ];
+      ].map(s=>t(s)));
       let welcomed = false;
 
       function scrollBottom(){
@@ -112,7 +112,7 @@
       function welcome(){
         if(welcomed) return; welcomed = true;
         msgs.value.push({ role:'assistant', text:
-          'Hi! I\'m Libby, the Library-Cloud assistant 🤖\nAsk me anything about this system — the borrow flow, the business rules (BR-1…BR-8), the governance stack (Nacos, Sentinel, Redis), or the demo accounts.'
+          t("Hi! I'm Libby, the Library-Cloud assistant \u{1F916}\nAsk me anything about this system \u2014 the borrow flow, the business rules (BR-1\u2026BR-8), the governance stack (Nacos, Sentinel, Redis), or the demo accounts.")
         });
       }
       function openPanel(){
@@ -122,27 +122,29 @@
       function sysPrompt(){
         let who = 'guest';
         try { if(Session.profile && Session.profile.username) who = Session.profile.username+' ('+Session.profile.role+')'; } catch(e){}
-        return LC_AI_SYSTEM + '\n\nThe person you are talking to is currently: ' + who + ' — open view: ' + (location.hash||'#home');
+        return LC_AI_SYSTEM +
+          '\n\nLANGUAGE: if the current interface language is zh (Chinese), reply in Simplified Chinese; otherwise reply in English. Current interface language: ' + Lang.lang +
+          '\n\nThe person you are talking to is currently: ' + who + ' — open view: ' + (location.hash||'#home');
       }
       function friendlyError(status, detail){
         if(status===401 || status===403){
-          return 'OpenRouter rejected the API key ('+status+'). The key is missing, revoked or invalid.\nFix: paste a valid key into LC_AI.OPENROUTER_API_KEY at the top of frontend/js/views/chatbot.js, then clear this chat.';
+          return t('OpenRouter rejected the API key ({n}). The key is missing, revoked or invalid.\nFix: paste a valid key into LC_AI.OPENROUTER_API_KEY at the top of frontend/js/views/chatbot.js, then clear this chat.', {n:status});
         }
         if(status===429){
-          return 'Rate limit reached on the free model (429). Wait a moment and try again, or switch LC_AI.OPENROUTER_MODEL to another free model in frontend/js/views/chatbot.js.';
+          return t('Rate limit reached on the free model ({n}). Wait a moment and try again, or switch LC_AI.OPENROUTER_MODEL to another free model in frontend/js/views/chatbot.js.', {n:status});
         }
         if(status===402){
-          return 'This model requires credits (402). Switch LC_AI.OPENROUTER_MODEL to a ":free" model in frontend/js/views/chatbot.js.';
+          return t('This model requires credits ({n}). Switch LC_AI.OPENROUTER_MODEL to a ":free" model in frontend/js/views/chatbot.js.', {n:status});
         }
-        return 'OpenRouter returned '+status+(detail? (': '+detail):'')+'. Check the model id and key in frontend/js/views/chatbot.js.';
+        return t('OpenRouter returned {a}{b}. Check the model id and key in frontend/js/views/chatbot.js.', {a:status, b:detail? (': '+detail):''});
       }
       async function send(preset){
-        const t = String(preset!=null ? preset : input.value||'').trim();
-        if(!t || busy.value) return;
+        const txt = String(preset!=null ? preset : input.value||'').trim();
+        if(!txt || busy.value) return;
         if(!open.value) open.value = true;
         welcome();
         input.value = '';
-        msgs.value.push({ role:'user', text:t });
+        msgs.value.push({ role:'user', text:txt });
         busy.value = true;
         await nextTick(); scrollBottom();
         const history = msgs.value
@@ -174,14 +176,14 @@
             msgs.value.push({ role:'error', text: friendlyError(res.status, detail) });
           } else {
             const reply = ((((data.choices||[])[0]||{}).message||{}).content||'').trim();
-            msgs.value.push({ role:'assistant', text: reply || '(the model returned an empty reply — try again)' });
+            msgs.value.push({ role:'assistant', text: reply || t('(the model returned an empty reply — try again)') });
             if(!open.value) unread.value = true;
           }
         } catch(e) {
           const aborted = e && (e.name === 'AbortError' || /aborted/i.test(String(e.message||'')));
           msgs.value.push({ role:'error', text: aborted
-            ? 'The request took too long and was cancelled (60 s timeout). Try again in a moment.'
-            : 'Could not reach OpenRouter ('+((e&&e.message)||'network error')+').\nCheck your internet connection, or serve the app over http:// instead of file:// if your browser blocks the request.' });
+            ? t('The request took too long and was cancelled (60 s timeout). Try again in a moment.')
+            : t('Could not reach OpenRouter ({n}).\nCheck your internet connection, or serve the app over http:// instead of file:// if your browser blocks the request.', {n:(e&&e.message)||'network error'}) });
         } finally {
           clearTimeout(timer);
           busy.value = false;
@@ -192,6 +194,5 @@
         if(busy.value) return;
         msgs.value = []; welcomed = false; welcome(); scrollBottom();
       }
-      return { LC_AI, open, busy, unread, input, msgs, body, suggestions, send, clearChat, openPanel };
-    }
+      return { LC_AI, open, busy, unread, input, msgs, body, suggestions, send, clearChat, openPanel };    }
   };
