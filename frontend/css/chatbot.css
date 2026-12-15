@@ -4,7 +4,9 @@
  * Uses the SPA design tokens from styles.css (--grad, --card, --line…).
  * ===================================================================== */
 
-  .lc-chat-root{ position:fixed; right:20px; bottom:20px; z-index:3200; font-family:inherit; }
+  /* z-index 2000 = same layer as Element Plus popups base — any ElMessageBox /
+     el-dialog opened on top of the widget (e.g. the API-key prompt) stacks above it */
+  .lc-chat-root{ position:fixed; right:20px; bottom:20px; z-index:2000; font-family:inherit; }
 
   /* ---------- floating action button ---------- */
   .lc-chat-fab{

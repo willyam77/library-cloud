@@ -318,8 +318,14 @@
     'Explain the governance features': '讲解一下治理功能',
     'What does error B0301 mean?': '错误 B0301 是什么意思？',
     'Ask about the borrow flow, rules, demo accounts…': '问问借阅流程、业务规则、演示账号…',
-    'OpenRouter rejected the API key ({n}). The key is missing, revoked or invalid.\nFix: paste a valid key into LC_AI.OPENROUTER_API_KEY at the top of frontend/js/views/chatbot.js, then clear this chat.':
-      'OpenRouter 拒绝了 API 密钥（{n}）。密钥缺失、被吊销或无效。\n修复：把有效密钥粘贴到 frontend/js/views/chatbot.js 顶部 LC_AI.OPENROUTER_API_KEY，然后清空对话。',
+    'OpenRouter rejected the API key ({n}). The key is missing, revoked or invalid.\nFix: click the key button in the panel header to set a valid key (https://openrouter.ai/keys), then clear this chat.':
+      'OpenRouter 拒绝了 API 密钥（{n}）。密钥缺失、被吊销或无效。\n修复：点击面板顶部的钥匙图标设置有效密钥（https://openrouter.ai/keys），然后清空对话。',
+    'API key settings': 'API 密钥设置',
+    'Set your OpenRouter API key (saved only in this browser):': '请输入你的 OpenRouter API 密钥（仅保存在本浏览器中）：',
+    'That does not look like an OpenRouter key — it should start with "sk-or-".': '这看起来不像 OpenRouter 密钥 —— 应以 “sk-or-” 开头。',
+    'API key saved — Libby is ready. Ask me anything!': 'API 密钥已保存 — Libby 已就绪，尽管提问！',
+    'Libby needs an OpenRouter API key before chatting.\nClick the key button in the panel header (top-right) to set one — it is stored only in your browser and never committed to the repository.':
+      'Libby 需要先设置 OpenRouter API 密钥才能对话。\n点击面板右上角的钥匙图标设置 —— 密钥只保存在你的浏览器中，不会提交到仓库。',
     'Rate limit reached on the free model ({n}). Wait a moment and try again, or switch LC_AI.OPENROUTER_MODEL to another free model in frontend/js/views/chatbot.js.':
       '免费模型已达速率上限（{n}）。请稍候重试，或在 frontend/js/views/chatbot.js 中把 LC_AI.OPENROUTER_MODEL 换成其他免费模型。',
     'This model requires credits ({n}). Switch LC_AI.OPENROUTER_MODEL to a ":free" model in frontend/js/views/chatbot.js.':

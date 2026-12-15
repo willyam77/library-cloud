@@ -7,17 +7,30 @@
  * ===================================================================== */
 
   /* ---------------- Configuration ----------------
-   * Paste a valid OpenRouter API key below (https://openrouter.ai/keys).
-   * NOTE: this is a client-side demo app, so the key lives in the page
-   * source — use a scoped/limited key and rotate it if it leaks.        */
+   * The OpenRouter API key is deliberately NOT stored in this public repo
+   * (GitHub push protection blocks commits containing live keys).
+   * Resolution order — evaluated at send time, so a key set at runtime
+   * works immediately without reloading the page:
+   *   1. localStorage 'LC_OPENROUTER_KEY' — set it via the key button in
+   *      the Libby panel header, or in the DevTools console:
+   *        localStorage.setItem('LC_OPENROUTER_KEY','sk-or-v1-…')
+   *   2. OPENROUTER_API_KEY below — embed a key here ONLY if this copy
+   *      stays private (the locally-built single-file demo injects its
+   *      key at this exact line).
+   * Get a free key at https://openrouter.ai/keys                      */
   const LC_AI = {
-    OPENROUTER_API_KEY: 'sk-or-v1-13f6dc1e775c4bb1d06da6783b858398bb710337850508230808da1803aed',
+    OPENROUTER_API_KEY: '',
     OPENROUTER_MODEL:   'nvidia/nemotron-3-ultra-550b-a55b:free',
     OPENROUTER_URL:     'https://openrouter.ai/api/v1/chat/completions',
     MAX_HISTORY:        12,   // messages (user+assistant) sent as context
     MAX_TOKENS:         700,
     TIMEOUT_MS:         60000 // abort a hung request after 60 s
   };
+
+  function lcAiKey(){
+    try { return (localStorage.getItem('LC_OPENROUTER_KEY') || '').trim() || LC_AI.OPENROUTER_API_KEY || ''; }
+    catch(e){ return LC_AI.OPENROUTER_API_KEY || ''; }
+  }
 
   const LC_AI_SYSTEM = [
     'You are "Libby", the friendly AI assistant embedded in Library-Cloud, a distributed library lending system built as a course project in the mall-cloud style.',
@@ -57,6 +70,9 @@
                 <div class="lc-chat-title">{{ t('Libby · AI Assistant') }}</div>
                 <div class="lc-chat-sub">{{ LC_AI.OPENROUTER_MODEL }}</div>
               </div>
+              <el-button text class="lc-chat-head-btn" @click="setKey" :disabled="busy" :title="t('API key settings')">
+                <el-icon :size="16"><component :is="'Key'"/></el-icon>
+              </el-button>
               <el-button text class="lc-chat-head-btn" @click="clearChat" :disabled="busy" :title="t('Clear conversation')">
                 <el-icon :size="16"><component :is="'Delete'"/></el-icon>
               </el-button>
@@ -126,9 +142,32 @@
           '\n\nLANGUAGE: if the current interface language is zh (Chinese), reply in Simplified Chinese; otherwise reply in English. Current interface language: ' + Lang.lang +
           '\n\nThe person you are talking to is currently: ' + who + ' — open view: ' + (location.hash||'#home');
       }
+      function setKey(){
+        let current = '';
+        try { current = localStorage.getItem('LC_OPENROUTER_KEY') || ''; } catch(e){}
+        ElementPlus.ElMessageBox.prompt(
+          t('Set your OpenRouter API key (saved only in this browser):'),
+          t('API key settings'),
+          {
+            inputValue: current,
+            inputPattern: /^sk-or-[\w-]+$/,
+            inputErrorMessage: t('That does not look like an OpenRouter key — it should start with "sk-or-".'),
+            confirmButtonText: t('Save'),
+            cancelButtonText: t('Cancel'),
+            autofocus: false,
+            type: 'info'
+          }
+        ).then(function(res){
+          const v = String((res && res.value) || '').trim();
+          if(!v) return;
+          try { localStorage.setItem('LC_OPENROUTER_KEY', v); } catch(e){}
+          msgs.value.push({ role:'assistant', text: t('API key saved — Libby is ready. Ask me anything!') });
+          nextTick(scrollBottom);
+        }).catch(function(){});
+      }
       function friendlyError(status, detail){
         if(status===401 || status===403){
-          return t('OpenRouter rejected the API key ({n}). The key is missing, revoked or invalid.\nFix: paste a valid key into LC_AI.OPENROUTER_API_KEY at the top of frontend/js/views/chatbot.js, then clear this chat.', {n:status});
+          return t('OpenRouter rejected the API key ({n}). The key is missing, revoked or invalid.\nFix: click the key button in the panel header to set a valid key (https://openrouter.ai/keys), then clear this chat.', {n:status});
         }
         if(status===429){
           return t('Rate limit reached on the free model ({n}). Wait a moment and try again, or switch LC_AI.OPENROUTER_MODEL to another free model in frontend/js/views/chatbot.js.', {n:status});
@@ -143,6 +182,12 @@
         if(!txt || busy.value) return;
         if(!open.value) open.value = true;
         welcome();
+        if(!lcAiKey()){
+          msgs.value.push({ role:'error', text:
+            t('Libby needs an OpenRouter API key before chatting.\nClick the key button in the panel header (top-right) to set one — it is stored only in your browser and never committed to the repository.') });
+          await nextTick(); scrollBottom();
+          return;
+        }
         input.value = '';
         msgs.value.push({ role:'user', text:txt });
         busy.value = true;
@@ -157,7 +202,7 @@
           const res = await fetch(LC_AI.OPENROUTER_URL, {
             method:'POST',
             headers:{
-              'Authorization':'Bearer '+LC_AI.OPENROUTER_API_KEY,
+              'Authorization':'Bearer '+lcAiKey(),
               'Content-Type':'application/json',
               'HTTP-Referer': location.origin || 'https://library-cloud.local',
               'X-Title':'Library-Cloud'
@@ -194,5 +239,5 @@
         if(busy.value) return;
         msgs.value = []; welcomed = false; welcome(); scrollBottom();
       }
-      return { LC_AI, open, busy, unread, input, msgs, body, suggestions, send, clearChat, openPanel };    }
+      return { LC_AI, open, busy, unread, input, msgs, body, suggestions, send, clearChat, openPanel, setKey };    }
   };

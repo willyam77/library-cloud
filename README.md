@@ -285,16 +285,21 @@ aborts hung requests after 60 s, and reports API problems as friendly in-chat er
 (invalid key 401/403, rate limit 429, no credits 402, network failures).
 
 - **Provider / model:** OpenRouter chat-completions API, model `nvidia/nemotron-3-ultra-550b-a55b:free`.
-- **Configuration:** one place only — `LC_AI` at the top of `frontend/js/views/chatbot.js`
-  (`OPENROUTER_API_KEY`, `OPENROUTER_MODEL`, history size, timeout). Replace the key there and the
-  assistant works immediately; no other file needs touching.
+- **API key (not committed):** the repository intentionally contains **no API key** — GitHub push
+  protection blocks commits holding live secrets. The key is resolved at send time:
+  1. `localStorage.LC_OPENROUTER_KEY` — set it via the **key button** in the Libby panel header
+     (prompt validates the `sk-or-…` format and stores it only in your browser), or in the console:
+     `localStorage.setItem('LC_OPENROUTER_KEY','sk-or-v1-…')`;
+  2. fallback to `LC_AI.OPENROUTER_API_KEY` at the top of `frontend/js/views/chatbot.js` (empty in
+     the repo; the **locally-built** single-file demo injects its key at that line). Get a free key
+     at https://openrouter.ai/keys.
 - **Implementation:** a new `views/chatbot.js` Vue component + `css/chatbot.css`, registered in
   `app.js` as `<chatbot-widget>` inside the app shell — same no-build-step conventions as the rest
   of the SPA.
-- **Privacy note:** this is a client-side demo app, so the key is visible in the page source and
-  calls go straight from the browser to OpenRouter. Use a scoped/limited key and rotate it if it
-  leaks. The system prompt embeds the project facts (services, ports, rules, accounts) so answers
-  stay grounded in this system.
+- **Privacy note:** this is a client-side demo app, so any embedded key would be visible in the page
+  source and calls go straight from the browser to OpenRouter. Use a scoped/limited key and rotate
+  it if it leaks. The system prompt embeds the project facts (services, ports, rules, accounts) so
+  answers stay grounded in this system.
 
 ---
 
